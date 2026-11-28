@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-28T10:02:20.015491Z",
+  "lastSuccessfulUpdate": "2026-11-28T15:32:07.119851Z",
   "source": {
     "name": "formula1-official",
     "url": "https://www.formula1.com/en/results/2026/races/1301/qatar/race-result"
@@ -1041,8 +1041,14 @@
           "name": "formula1-official",
           "url": "https://www.formula1.com/en/results/2026/races/1301/qatar/practice/2"
         }
+      },
+      {
+        "type": "FP3",
+        "name": "Practice 3",
+        "startTimeUtc": "2026-11-28T14:30:00Z",
+        "results": []
       }
     ]
   },
-  "updatedAt": "2026-11-28T10:02:20.015457Z"
+  "updatedAt": "2026-11-28T15:32:06.061065Z"
 }
