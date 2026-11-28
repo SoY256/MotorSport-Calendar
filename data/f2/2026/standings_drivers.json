@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-28T17:17:00.458863Z",
+  "lastSuccessfulUpdate": "2026-11-28T17:17:45.618742Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/standings/2026/drivers"
@@ -22,7 +22,7 @@
     },
     {
       "position": 2,
-      "points": 200,
+      "points": 205,
       "wins": 0,
       "id": "nikola-tsolov",
       "code": "TSO",
@@ -36,7 +36,7 @@
     },
     {
       "position": 3,
-      "points": 189,
+      "points": 193,
       "wins": 0,
       "id": "alexander-dunne",
       "code": "DUN",
@@ -50,7 +50,7 @@
     },
     {
       "position": 4,
-      "points": 163,
+      "points": 165,
       "wins": 0,
       "id": "gabriele-mini",
       "code": "MIN",
@@ -64,6 +64,20 @@
     },
     {
       "position": 5,
+      "points": 139,
+      "wins": 0,
+      "id": "noel-leon",
+      "code": "LEO",
+      "givenName": "Noel",
+      "familyName": "Leon",
+      "nationality": "Mexican",
+      "teamIds": [
+        "campos-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f2/noel-leon.jpg"
+    },
+    {
+      "position": 6,
       "points": 137,
       "wins": 0,
       "id": "dino-beganovic",
@@ -77,22 +91,8 @@
       "imageUrl": "assets/portraits/faces/f2/dino-beganovic.jpg"
     },
     {
-      "position": 6,
-      "points": 133,
-      "wins": 0,
-      "id": "noel-leon",
-      "code": "LEO",
-      "givenName": "Noel",
-      "familyName": "Leon",
-      "nationality": "Mexican",
-      "teamIds": [
-        "campos-racing"
-      ],
-      "imageUrl": "assets/portraits/faces/f2/noel-leon.jpg"
-    },
-    {
       "position": 7,
-      "points": 107,
+      "points": 118,
       "wins": 0,
       "id": "martinius-stenshorne",
       "code": "STE",
@@ -106,7 +106,7 @@
     },
     {
       "position": 8,
-      "points": 90,
+      "points": 98,
       "wins": 0,
       "id": "joshua-durksen",
       "code": "DUR",
@@ -176,7 +176,7 @@
     },
     {
       "position": 13,
-      "points": 42,
+      "points": 43,
       "wins": 0,
       "id": "rafael-villagomez",
       "code": "VIL",
@@ -190,6 +190,20 @@
     },
     {
       "position": 14,
+      "points": 40,
+      "wins": 0,
+      "id": "oliver-goethe",
+      "code": "GOE",
+      "givenName": "Oliver",
+      "familyName": "Goethe",
+      "nationality": "German",
+      "teamIds": [
+        "mp-motorsport"
+      ],
+      "imageUrl": "assets/portraits/faces/f2/oliver-goethe.jpg"
+    },
+    {
+      "position": 15,
       "points": 38,
       "wins": 0,
       "id": "john-bennett",
@@ -201,20 +215,6 @@
         "trident"
       ],
       "imageUrl": "assets/portraits/faces/f2/john-bennett.jpg"
-    },
-    {
-      "position": 15,
-      "points": 37,
-      "wins": 0,
-      "id": "oliver-goethe",
-      "code": "GOE",
-      "givenName": "Oliver",
-      "familyName": "Goethe",
-      "nationality": "German",
-      "teamIds": [
-        "mp-motorsport"
-      ],
-      "imageUrl": "assets/portraits/faces/f2/oliver-goethe.jpg"
     },
     {
       "position": 16,
@@ -327,6 +327,47 @@
         "van-amersfoort-racing"
       ],
       "imageUrl": "assets/portraits/faces/f2/hiyu-yamakoshi.jpg"
+    },
+    {
+      "position": 24,
+      "points": 0,
+      "wins": 0,
+      "id": "nicola-lacorte",
+      "code": "LAC",
+      "givenName": "Nicola",
+      "familyName": "Lacorte",
+      "nationality": "Italian",
+      "teamIds": [
+        "prema-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/nicola-lacorte.jpg"
+    },
+    {
+      "position": 25,
+      "points": 0,
+      "wins": 0,
+      "id": "ugo-ugochukwu",
+      "code": "UGO",
+      "givenName": "Ugo",
+      "familyName": "Ugochukwu",
+      "nationality": "American",
+      "teamIds": [
+        "van-amersfoort-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
+    },
+    {
+      "position": 26,
+      "points": 0,
+      "wins": 0,
+      "id": "nicolas-pino",
+      "code": "PIN",
+      "givenName": "Nicolas",
+      "familyName": "Pino",
+      "nationality": null,
+      "teamIds": [
+        "aix-racing"
+      ]
     }
   ]
 }
