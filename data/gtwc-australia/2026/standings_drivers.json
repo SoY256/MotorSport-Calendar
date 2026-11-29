@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-29T01:37:09.526306Z",
+  "lastSuccessfulUpdate": "2026-11-29T01:38:09.641759Z",
   "source": {
     "name": "sro-official-standings",
     "url": "https://www.gt-world-challenge-australia.com/standings"
@@ -8,30 +8,7 @@
   "data": [
     {
       "position": 1,
-      "points": 158.0,
-      "wins": 0,
-      "id": "mark-rosser",
-      "code": "268",
-      "givenName": "Mark",
-      "familyName": "Rosser",
-      "nationality": "AUS",
-      "teamIds": [
-        "team-brm"
-      ],
-      "teamNames": [
-        "Team BRM"
-      ],
-      "teamColors": [
-        "#BB0A30"
-      ],
-      "category": "PRO-AM",
-      "imageUrl": "assets/portraits/faces/gt3/mark-rosser.jpg",
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_174.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/174/mark-rosser"
-    },
-    {
-      "position": 2,
-      "points": 157.0,
+      "points": 172.0,
       "wins": 0,
       "id": "brad-schumacher",
       "code": "1",
@@ -53,8 +30,31 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/176/brad-schumacher"
     },
     {
+      "position": 2,
+      "points": 170.0,
+      "wins": 0,
+      "id": "mark-rosser",
+      "code": "268",
+      "givenName": "Mark",
+      "familyName": "Rosser",
+      "nationality": "AUS",
+      "teamIds": [
+        "team-brm"
+      ],
+      "teamNames": [
+        "Team BRM"
+      ],
+      "teamColors": [
+        "#BB0A30"
+      ],
+      "category": "PRO-AM",
+      "imageUrl": "assets/portraits/faces/gt3/mark-rosser.jpg",
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_174.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/174/mark-rosser"
+    },
+    {
       "position": 3,
-      "points": 121.0,
+      "points": 139.0,
       "wins": 0,
       "id": "brendon-leitch",
       "code": "44",
@@ -77,7 +77,7 @@
     },
     {
       "position": 3,
-      "points": 121.0,
+      "points": 139.0,
       "wins": 0,
       "id": "sergio-pires",
       "code": "44",
@@ -100,30 +100,7 @@
     },
     {
       "position": 4,
-      "points": 114.0,
-      "wins": 0,
-      "id": "paul-lucchitti",
-      "code": "66",
-      "givenName": "Paul",
-      "familyName": "Lucchitti",
-      "nationality": "AUS",
-      "teamIds": [
-        "move-my-wheels-by-tigani"
-      ],
-      "teamNames": [
-        "Move My Wheels by Tigani"
-      ],
-      "teamColors": [
-        "#00A19C"
-      ],
-      "category": "PRO-AM",
-      "imageUrl": "assets/portraits/faces/gt3/paul-lucchitti.jpg",
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_165.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/165/paul-lucchitti"
-    },
-    {
-      "position": 5,
-      "points": 112.0,
+      "points": 137.0,
       "wins": 0,
       "id": "jaxon-evans",
       "code": "26",
@@ -145,8 +122,8 @@
       "profile": "https://www.gt-world-challenge-asia.com/driver/857/jaxon-evans"
     },
     {
-      "position": 5,
-      "points": 112.0,
+      "position": 4,
+      "points": 137.0,
       "wins": 0,
       "id": "elliott-schutte",
       "code": "26",
@@ -168,8 +145,8 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/177/elliott-schutte"
     },
     {
-      "position": 6,
-      "points": 108.0,
+      "position": 5,
+      "points": 120.0,
       "wins": 0,
       "id": "alex-peroni",
       "code": "268",
@@ -189,6 +166,29 @@
       "imageUrl": "assets/portraits/faces/gt3/alex-peroni.jpg",
       "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_170.png",
       "profile": "https://www.gt-world-challenge-australia.com/driver/170/alex-peroni"
+    },
+    {
+      "position": 6,
+      "points": 118.0,
+      "wins": 0,
+      "id": "paul-lucchitti",
+      "code": "66",
+      "givenName": "Paul",
+      "familyName": "Lucchitti",
+      "nationality": "AUS",
+      "teamIds": [
+        "move-my-wheels-by-tigani"
+      ],
+      "teamNames": [
+        "Move My Wheels by Tigani"
+      ],
+      "teamColors": [
+        "#00A19C"
+      ],
+      "category": "PRO-AM",
+      "imageUrl": "assets/portraits/faces/gt3/paul-lucchitti.jpg",
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_165.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/165/paul-lucchitti"
     },
     {
       "position": 7,
@@ -215,30 +215,7 @@
     },
     {
       "position": 8,
-      "points": 99.0,
-      "wins": 0,
-      "id": "oscar-targett",
-      "code": "56",
-      "givenName": "Oscar",
-      "familyName": "Targett",
-      "nationality": "AUS",
-      "teamIds": [
-        "kollosche-amg-by-tigani"
-      ],
-      "teamNames": [
-        "Kollosche AMG by Tigani"
-      ],
-      "teamColors": [
-        "#00A19C"
-      ],
-      "category": "PRO-AM",
-      "imageUrl": "assets/portraits/faces/gt3/oscar-targett.jpg",
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_192.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/192/oscar-targett"
-    },
-    {
-      "position": 9,
-      "points": 98.0,
+      "points": 106.0,
       "wins": 0,
       "id": "will-davison",
       "code": "181",
@@ -260,8 +237,8 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/198/william-davison"
     },
     {
-      "position": 9,
-      "points": 98.0,
+      "position": 8,
+      "points": 106.0,
       "wins": 0,
       "id": "renee-gracie",
       "code": "181",
@@ -281,6 +258,29 @@
       "imageUrl": "assets/portraits/faces/gt3/renee-gracie.jpg",
       "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_153.png",
       "profile": "https://www.gt-world-challenge-australia.com/driver/153/renee-gracie"
+    },
+    {
+      "position": 9,
+      "points": 105.0,
+      "wins": 0,
+      "id": "oscar-targett",
+      "code": "56",
+      "givenName": "Oscar",
+      "familyName": "Targett",
+      "nationality": "AUS",
+      "teamIds": [
+        "kollosche-amg-by-tigani"
+      ],
+      "teamNames": [
+        "Kollosche AMG by Tigani"
+      ],
+      "teamColors": [
+        "#00A19C"
+      ],
+      "category": "PRO-AM",
+      "imageUrl": "assets/portraits/faces/gt3/oscar-targett.jpg",
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_192.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/192/oscar-targett"
     },
     {
       "position": 10,
@@ -330,7 +330,7 @@
     },
     {
       "position": 11,
-      "points": 71.0,
+      "points": 77.0,
       "wins": 0,
       "id": "shane-smollen",
       "code": "56",
@@ -353,7 +353,7 @@
     },
     {
       "position": 12,
-      "points": 67.0,
+      "points": 68.0,
       "wins": 0,
       "id": "josh-buchan",
       "code": "23",
@@ -376,7 +376,7 @@
     },
     {
       "position": 12,
-      "points": 67.0,
+      "points": 68.0,
       "wins": 0,
       "id": "cameron-campbell",
       "code": "23",
@@ -399,7 +399,7 @@
     },
     {
       "position": 13,
-      "points": 59.0,
+      "points": 61.0,
       "wins": 0,
       "id": "valentino-astuti",
       "code": "2",
@@ -422,7 +422,7 @@
     },
     {
       "position": 13,
-      "points": 59.0,
+      "points": 61.0,
       "wins": 0,
       "id": "darren-currie",
       "code": "2",
@@ -491,7 +491,7 @@
     },
     {
       "position": 16,
-      "points": 18.0,
+      "points": 28.0,
       "wins": 0,
       "id": "garnet-patterson",
       "code": "666",
@@ -514,7 +514,7 @@
     },
     {
       "position": 16,
-      "points": 18.0,
+      "points": 28.0,
       "wins": 0,
       "id": "jp-drake",
       "code": "666",
@@ -537,6 +537,29 @@
     },
     {
       "position": 17,
+      "points": 26.0,
+      "wins": 0,
+      "id": "frederic-vervisch",
+      "code": "1",
+      "givenName": "Frederic",
+      "familyName": "Vervisch",
+      "nationality": "BEL",
+      "teamIds": [
+        "kelso-electrical-team-mpc"
+      ],
+      "teamNames": [
+        "Kelso Electrical /Team MPC"
+      ],
+      "teamColors": [
+        "#BB0A30"
+      ],
+      "category": "PRO-AM",
+      "imageUrl": "assets/portraits/faces/gt3/frederic-vervisch.jpg",
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_226.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/226/frederic-vervisch"
+    },
+    {
+      "position": 18,
       "points": 16.0,
       "wins": 0,
       "id": "antonio-d-alberto",
@@ -553,7 +576,7 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/145/tony-dalberto"
     },
     {
-      "position": 17,
+      "position": 18,
       "points": 16.0,
       "wins": 0,
       "id": "adrian-deitz",
@@ -576,30 +599,30 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/147/adrian-deitz"
     },
     {
-      "position": 18,
-      "points": 11.0,
+      "position": 19,
+      "points": 12.0,
       "wins": 0,
-      "id": "frederic-vervisch",
-      "code": "1",
-      "givenName": "Frederic",
-      "familyName": "Vervisch",
-      "nationality": "BEL",
+      "id": "scott-andrews",
+      "code": "66",
+      "givenName": "Scott",
+      "familyName": "Andrews",
+      "nationality": "AUS",
       "teamIds": [
-        "kelso-electrical-team-mpc"
+        "move-my-wheels-by-tigani"
       ],
       "teamNames": [
-        "Kelso Electrical /Team MPC"
+        "Move My Wheels by Tigani"
       ],
       "teamColors": [
-        "#BB0A30"
+        "#00A19C"
       ],
       "category": "PRO-AM",
-      "imageUrl": "assets/portraits/faces/gt3/frederic-vervisch.jpg",
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_226.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/226/frederic-vervisch"
+      "imageUrl": "assets/portraits/faces/gt3/scott-andrews.jpg",
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_227.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/227/scott-andrews"
     },
     {
-      "position": 19,
+      "position": 20,
       "points": 9.0,
       "wins": 0,
       "id": "josh-hunt",
@@ -622,7 +645,7 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/208/josh-hunt"
     },
     {
-      "position": 19,
+      "position": 20,
       "points": 9.0,
       "wins": 0,
       "id": "geoff-emery",
@@ -645,31 +668,8 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/209/geoff-emery"
     },
     {
-      "position": 20,
-      "points": 8.0,
-      "wins": 0,
-      "id": "scott-andrews",
-      "code": "66",
-      "givenName": "Scott",
-      "familyName": "Andrews",
-      "nationality": "AUS",
-      "teamIds": [
-        "move-my-wheels-by-tigani"
-      ],
-      "teamNames": [
-        "Move My Wheels by Tigani"
-      ],
-      "teamColors": [
-        "#00A19C"
-      ],
-      "category": "PRO-AM",
-      "imageUrl": "assets/portraits/faces/gt3/scott-andrews.jpg",
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_227.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/227/scott-andrews"
-    },
-    {
       "position": 1,
-      "points": 243.0,
+      "points": 268.0,
       "wins": 0,
       "id": "paul-stokell",
       "code": "24",
@@ -692,7 +692,7 @@
     },
     {
       "position": 2,
-      "points": 191.0,
+      "points": 209.0,
       "wins": 0,
       "id": "nathan-halstead",
       "code": "71",
@@ -715,7 +715,7 @@
     },
     {
       "position": 2,
-      "points": 191.0,
+      "points": 209.0,
       "wins": 0,
       "id": "luke-youlden",
       "code": "71",
@@ -784,6 +784,29 @@
     },
     {
       "position": 5,
+      "points": 52.0,
+      "wins": 0,
+      "id": "hamish-fitzsimmons",
+      "code": "24",
+      "givenName": "Hamish",
+      "familyName": "Fitzsimmons",
+      "nationality": "AUS",
+      "teamIds": [
+        "kfc-team-mpc"
+      ],
+      "teamNames": [
+        "KFC /Team MPC"
+      ],
+      "teamColors": [
+        "#BB0A30"
+      ],
+      "category": "TROPHY",
+      "imageUrl": null,
+      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_228.png",
+      "profile": "https://www.gt-world-challenge-australia.com/driver/228/hamish-fitzsimmons"
+    },
+    {
+      "position": 6,
       "points": 44.0,
       "wins": 0,
       "id": "lee-stibbs",
@@ -806,7 +829,7 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/207/lee-stibbs"
     },
     {
-      "position": 6,
+      "position": 7,
       "points": 36.0,
       "wins": 0,
       "id": "gary-higgon",
@@ -829,7 +852,7 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/218/gary-higgon"
     },
     {
-      "position": 7,
+      "position": 8,
       "points": 33.0,
       "wins": 0,
       "id": "ben-porter",
@@ -846,7 +869,7 @@
       "profile": "https://www.gt-world-challenge-australia.com/driver/211/ben-porter"
     },
     {
-      "position": 8,
+      "position": 9,
       "points": 31.0,
       "wins": 0,
       "id": "cameron-rees",
@@ -867,29 +890,6 @@
       "imageUrl": "assets/portraits/faces/gt3/cameron-rees.jpg",
       "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_219.png",
       "profile": "https://www.gt-world-challenge-australia.com/driver/219/cameron-rees"
-    },
-    {
-      "position": 9,
-      "points": 27.0,
-      "wins": 0,
-      "id": "hamish-fitzsimmons",
-      "code": "24",
-      "givenName": "Hamish",
-      "familyName": "Fitzsimmons",
-      "nationality": "AUS",
-      "teamIds": [
-        "kfc-team-mpc"
-      ],
-      "teamNames": [
-        "KFC /Team MPC"
-      ],
-      "teamColors": [
-        "#BB0A30"
-      ],
-      "category": "TROPHY",
-      "imageUrl": null,
-      "portraitSource": "https://www.gt-world-challenge-australia.com/images/drivers/photo_228.png",
-      "profile": "https://www.gt-world-challenge-australia.com/driver/228/hamish-fitzsimmons"
     }
   ]
 }
