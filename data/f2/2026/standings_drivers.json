@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-29T14:02:00.590939Z",
+  "lastSuccessfulUpdate": "2026-11-29T14:02:49.815101Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/standings/2026/drivers"
@@ -8,21 +8,21 @@
   "data": [
     {
       "position": 1,
-      "points": 207,
+      "points": 219,
       "wins": 0,
-      "id": "rafael-camara",
-      "code": "CAM",
-      "givenName": "Rafael",
-      "familyName": "Camara",
-      "nationality": null,
+      "id": "alexander-dunne",
+      "code": "DUN",
+      "givenName": "Alexander",
+      "familyName": "Dunne",
+      "nationality": "Irish",
       "teamIds": [
-        "invicta-racing"
+        "rodin-motorsport"
       ],
-      "imageUrl": "assets/portraits/faces/f2/rafael-camara.jpg"
+      "imageUrl": "assets/portraits/faces/f2/alexander-dunne.jpg"
     },
     {
       "position": 2,
-      "points": 205,
+      "points": 213,
       "wins": 0,
       "id": "nikola-tsolov",
       "code": "TSO",
@@ -36,21 +36,21 @@
     },
     {
       "position": 3,
-      "points": 193,
+      "points": 207,
       "wins": 0,
-      "id": "alexander-dunne",
-      "code": "DUN",
-      "givenName": "Alexander",
-      "familyName": "Dunne",
-      "nationality": "Irish",
+      "id": "rafael-camara",
+      "code": "CAM",
+      "givenName": "Rafael",
+      "familyName": "Camara",
+      "nationality": null,
       "teamIds": [
-        "rodin-motorsport"
+        "invicta-racing"
       ],
-      "imageUrl": "assets/portraits/faces/f2/alexander-dunne.jpg"
+      "imageUrl": "assets/portraits/faces/f2/rafael-camara.jpg"
     },
     {
       "position": 4,
-      "points": 165,
+      "points": 175,
       "wins": 0,
       "id": "gabriele-mini",
       "code": "MIN",
@@ -64,7 +64,7 @@
     },
     {
       "position": 5,
-      "points": 139,
+      "points": 157,
       "wins": 0,
       "id": "noel-leon",
       "code": "LEO",
@@ -106,7 +106,7 @@
     },
     {
       "position": 8,
-      "points": 98,
+      "points": 100,
       "wins": 0,
       "id": "joshua-durksen",
       "code": "DUR",
@@ -120,21 +120,7 @@
     },
     {
       "position": 9,
-      "points": 90,
-      "wins": 0,
-      "id": "kush-maini",
-      "code": "MAI",
-      "givenName": "Kush",
-      "familyName": "Maini",
-      "nationality": "Indian",
-      "teamIds": [
-        "art-grand-prix"
-      ],
-      "imageUrl": "assets/portraits/faces/f2/kush-maini.jpg"
-    },
-    {
-      "position": 10,
-      "points": 90,
+      "points": 96,
       "wins": 0,
       "id": "laurens-van-hoepen",
       "code": "HOE",
@@ -147,7 +133,35 @@
       "imageUrl": "assets/portraits/faces/f2/laurens-van-hoepen.jpg"
     },
     {
+      "position": 10,
+      "points": 94,
+      "wins": 0,
+      "id": "kush-maini",
+      "code": "MAI",
+      "givenName": "Kush",
+      "familyName": "Maini",
+      "nationality": "Indian",
+      "teamIds": [
+        "art-grand-prix"
+      ],
+      "imageUrl": "assets/portraits/faces/f2/kush-maini.jpg"
+    },
+    {
       "position": 11,
+      "points": 82,
+      "wins": 0,
+      "id": "ritomo-miyata",
+      "code": "MIY",
+      "givenName": "Ritomo",
+      "familyName": "Miyata",
+      "nationality": "Japanese",
+      "teamIds": [
+        "hitech"
+      ],
+      "imageUrl": "assets/portraits/faces/f2/ritomo-miyata.jpg"
+    },
+    {
+      "position": 12,
       "points": 71,
       "wins": 0,
       "id": "tasanapol-inthraphuvasak",
@@ -161,21 +175,21 @@
       "imageUrl": "assets/portraits/faces/f2/tasanapol-inthraphuvasak.jpg"
     },
     {
-      "position": 12,
-      "points": 70,
+      "position": 13,
+      "points": 55,
       "wins": 0,
-      "id": "ritomo-miyata",
-      "code": "MIY",
-      "givenName": "Ritomo",
-      "familyName": "Miyata",
-      "nationality": "Japanese",
+      "id": "oliver-goethe",
+      "code": "GOE",
+      "givenName": "Oliver",
+      "familyName": "Goethe",
+      "nationality": "German",
       "teamIds": [
-        "hitech"
+        "mp-motorsport"
       ],
-      "imageUrl": "assets/portraits/faces/f2/ritomo-miyata.jpg"
+      "imageUrl": "assets/portraits/faces/f2/oliver-goethe.jpg"
     },
     {
-      "position": 13,
+      "position": 14,
       "points": 43,
       "wins": 0,
       "id": "rafael-villagomez",
@@ -187,20 +201,6 @@
         "van-amersfoort-racing"
       ],
       "imageUrl": "assets/portraits/faces/f2/rafael-villagomez.jpg"
-    },
-    {
-      "position": 14,
-      "points": 40,
-      "wins": 0,
-      "id": "oliver-goethe",
-      "code": "GOE",
-      "givenName": "Oliver",
-      "familyName": "Goethe",
-      "nationality": "German",
-      "teamIds": [
-        "mp-motorsport"
-      ],
-      "imageUrl": "assets/portraits/faces/f2/oliver-goethe.jpg"
     },
     {
       "position": 15,
@@ -232,7 +232,7 @@
     },
     {
       "position": 17,
-      "points": 30,
+      "points": 31,
       "wins": 0,
       "id": "sebastian-montoya",
       "code": "MON",
@@ -330,6 +330,34 @@
     },
     {
       "position": 24,
+      "points": 2,
+      "wins": 0,
+      "id": "ugo-ugochukwu",
+      "code": "UGO",
+      "givenName": "Ugo",
+      "familyName": "Ugochukwu",
+      "nationality": "American",
+      "teamIds": [
+        "van-amersfoort-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
+    },
+    {
+      "position": 25,
+      "points": 0,
+      "wins": 0,
+      "id": "freddie-slater",
+      "code": "SLA",
+      "givenName": "Freddie",
+      "familyName": "Slater",
+      "nationality": "British",
+      "teamIds": [
+        "invicta-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
+    },
+    {
+      "position": 26,
       "points": 0,
       "wins": 0,
       "id": "nicola-lacorte",
@@ -343,21 +371,7 @@
       "imageUrl": "assets/portraits/faces/f3/nicola-lacorte.jpg"
     },
     {
-      "position": 25,
-      "points": 0,
-      "wins": 0,
-      "id": "ugo-ugochukwu",
-      "code": "UGO",
-      "givenName": "Ugo",
-      "familyName": "Ugochukwu",
-      "nationality": "American",
-      "teamIds": [
-        "van-amersfoort-racing"
-      ],
-      "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
-    },
-    {
-      "position": 26,
+      "position": 27,
       "points": 0,
       "wins": 0,
       "id": "nicolas-pino",
