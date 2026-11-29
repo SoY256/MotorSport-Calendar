@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-29T14:03:30.667255Z",
+  "lastSuccessfulUpdate": "2026-11-29T23:27:18.064060Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/standings/2026/drivers"
@@ -346,20 +346,6 @@
       "position": 25,
       "points": 0,
       "wins": 0,
-      "id": "freddie-slater",
-      "code": "SLA",
-      "givenName": "Freddie",
-      "familyName": "Slater",
-      "nationality": "British",
-      "teamIds": [
-        "invicta-racing"
-      ],
-      "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
-    },
-    {
-      "position": 26,
-      "points": 0,
-      "wins": 0,
       "id": "nicola-lacorte",
       "code": "LAC",
       "givenName": "Nicola",
@@ -371,7 +357,7 @@
       "imageUrl": "assets/portraits/faces/f3/nicola-lacorte.jpg"
     },
     {
-      "position": 27,
+      "position": 26,
       "points": 0,
       "wins": 0,
       "id": "nicolas-pino",
@@ -382,6 +368,20 @@
       "teamIds": [
         "aix-racing"
       ]
+    },
+    {
+      "position": 27,
+      "points": 0,
+      "wins": 0,
+      "id": "freddie-slater",
+      "code": "SLA",
+      "givenName": "Freddie",
+      "familyName": "Slater",
+      "nationality": "British",
+      "teamIds": [
+        "invicta-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-11-29T14:03:30.667255Z",
+  "lastSuccessfulUpdate": "2026-11-29T23:27:18.064060Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/racing/2026/lusail"
@@ -1786,29 +1786,6 @@
             "position": 11,
             "positionText": "11",
             "driver": {
-              "id": "freddie-slater",
-              "code": "SLA",
-              "givenName": "Freddie",
-              "familyName": "Slater",
-              "nationality": "British"
-            },
-            "team": {
-              "id": "invicta-racing",
-              "name": "Invicta Racing",
-              "color": "#ffff00"
-            },
-            "carNumber": "1",
-            "time": "+27.295s",
-            "laps": 31,
-            "points": 0,
-            "status": "OK",
-            "classified": true,
-            "components": {}
-          },
-          {
-            "position": 12,
-            "positionText": "12",
-            "driver": {
               "id": "ugo-ugochukwu",
               "code": "UGO",
               "givenName": "Ugo",
@@ -1829,8 +1806,8 @@
             "components": {}
           },
           {
-            "position": 13,
-            "positionText": "13",
+            "position": 12,
+            "positionText": "12",
             "driver": {
               "id": "martinius-stenshorne",
               "code": "STE",
@@ -1852,8 +1829,8 @@
             "components": {}
           },
           {
-            "position": 14,
-            "positionText": "14",
+            "position": 13,
+            "positionText": "13",
             "driver": {
               "id": "nicola-lacorte",
               "code": "LAC",
@@ -1875,8 +1852,8 @@
             "components": {}
           },
           {
-            "position": 15,
-            "positionText": "15",
+            "position": 14,
+            "positionText": "14",
             "driver": {
               "id": "roman-bilinski",
               "code": "BIL",
@@ -1898,8 +1875,8 @@
             "components": {}
           },
           {
-            "position": 16,
-            "positionText": "16",
+            "position": 15,
+            "positionText": "15",
             "driver": {
               "id": "emerson-fittipaldi",
               "code": "FIT",
@@ -1921,8 +1898,8 @@
             "components": {}
           },
           {
-            "position": 17,
-            "positionText": "17",
+            "position": 16,
+            "positionText": "16",
             "driver": {
               "id": "john-bennett",
               "code": "BEN",
@@ -1944,8 +1921,8 @@
             "components": {}
           },
           {
-            "position": 18,
-            "positionText": "18",
+            "position": 17,
+            "positionText": "17",
             "driver": {
               "id": "dino-beganovic",
               "code": "BEG",
@@ -1967,8 +1944,8 @@
             "components": {}
           },
           {
-            "position": 19,
-            "positionText": "19",
+            "position": 18,
+            "positionText": "18",
             "driver": {
               "id": "tasanapol-inthraphuvasak",
               "code": "INT",
@@ -1990,8 +1967,8 @@
             "components": {}
           },
           {
-            "position": 20,
-            "positionText": "20",
+            "position": 19,
+            "positionText": "19",
             "driver": {
               "id": "mari-boya",
               "code": "BOY",
@@ -2006,6 +1983,29 @@
             },
             "carNumber": "12",
             "time": "+51.532s",
+            "laps": 31,
+            "points": 0,
+            "status": "OK",
+            "classified": true,
+            "components": {}
+          },
+          {
+            "position": 20,
+            "positionText": "20",
+            "driver": {
+              "id": "freddie-slater",
+              "code": "SLA",
+              "givenName": "Freddie",
+              "familyName": "Slater",
+              "nationality": "British"
+            },
+            "team": {
+              "id": "invicta-racing",
+              "name": "Invicta Racing",
+              "color": "#ffff00"
+            },
+            "carNumber": "1",
+            "time": "+57.295s",
             "laps": 31,
             "points": 0,
             "status": "OK",
