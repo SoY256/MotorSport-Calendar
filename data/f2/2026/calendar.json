@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-04T08:04:01.725073Z",
+  "lastSuccessfulUpdate": "2026-12-04T08:05:01.839018Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/racing/2026"
@@ -760,7 +760,8 @@
         "name": "Yas Marina Circuit",
         "locality": "Abu Dhabi",
         "country": "United Arab Emirates",
-        "countryCode": "ARE"
+        "countryCode": "ARE",
+        "lapRecord": "1:37.316 • Ugo Ugochukwu (2026)"
       },
       "sessions": [
         {
@@ -768,7 +769,7 @@
           "name": "Practice",
           "startTimeUtc": "2026-12-04T07:05:00Z",
           "startTimeTrack": "2026-12-04T11:05:00",
-          "trackTimeZone": "Asia/Dubai",
+          "trackTimeZone": null,
           "cancelled": false,
           "durationMinutes": 45
         },
