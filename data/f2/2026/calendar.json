@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-04T11:48:49.874389Z",
+  "lastSuccessfulUpdate": "2026-12-04T11:52:37.606221Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/racing/2026"
@@ -760,7 +760,8 @@
         "name": "Yas Marina Circuit",
         "locality": "Abu Dhabi",
         "country": "United Arab Emirates",
-        "countryCode": "ARE"
+        "countryCode": "ARE",
+        "lapRecord": "1:35.320 • Freddie Slater (2026)"
       },
       "sessions": [
         {
@@ -768,7 +769,7 @@
           "name": "Practice",
           "startTimeUtc": "2026-12-04T07:05:00Z",
           "startTimeTrack": "2026-12-04T11:05:00",
-          "trackTimeZone": "Asia/Dubai",
+          "trackTimeZone": null,
           "cancelled": false,
           "durationMinutes": 45
         },
@@ -777,7 +778,7 @@
           "name": "Qualifying",
           "startTimeUtc": "2026-12-04T11:00:00Z",
           "startTimeTrack": "2026-12-04T15:00:00",
-          "trackTimeZone": "Asia/Dubai",
+          "trackTimeZone": null,
           "cancelled": false,
           "durationMinutes": 30
         },
