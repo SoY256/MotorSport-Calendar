@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-04T11:52:37.606221Z",
+  "lastSuccessfulUpdate": "2026-12-04T21:41:31.386110Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/racing/2026/yas-marina"
@@ -783,6 +783,29 @@
             "position": 12,
             "positionText": "12",
             "driver": {
+              "id": "mari-boya",
+              "code": "BOY",
+              "givenName": "Mari",
+              "familyName": "Boya",
+              "nationality": "Spanish"
+            },
+            "team": {
+              "id": "prema-racing",
+              "name": "PREMA Racing",
+              "color": "#f00000"
+            },
+            "carNumber": "12",
+            "time": "1:36.163",
+            "laps": 10,
+            "points": null,
+            "status": "OK",
+            "classified": true,
+            "components": {}
+          },
+          {
+            "position": 13,
+            "positionText": "13",
+            "driver": {
               "id": "tasanapol-inthraphuvasak",
               "code": "INT",
               "givenName": "Tasanapol",
@@ -803,8 +826,8 @@
             "components": {}
           },
           {
-            "position": 13,
-            "positionText": "13",
+            "position": 14,
+            "positionText": "14",
             "driver": {
               "id": "ritomo-miyata",
               "code": "MIY",
@@ -826,8 +849,8 @@
             "components": {}
           },
           {
-            "position": 14,
-            "positionText": "14",
+            "position": 15,
+            "positionText": "15",
             "driver": {
               "id": "john-bennett",
               "code": "BEN",
@@ -849,8 +872,8 @@
             "components": {}
           },
           {
-            "position": 15,
-            "positionText": "15",
+            "position": 16,
+            "positionText": "16",
             "driver": {
               "id": "rafael-villagomez",
               "code": "VIL",
@@ -872,8 +895,8 @@
             "components": {}
           },
           {
-            "position": 16,
-            "positionText": "16",
+            "position": 17,
+            "positionText": "17",
             "driver": {
               "id": "roman-bilinski",
               "code": "BIL",
@@ -895,8 +918,8 @@
             "components": {}
           },
           {
-            "position": 17,
-            "positionText": "17",
+            "position": 18,
+            "positionText": "18",
             "driver": {
               "id": "martinius-stenshorne",
               "code": "STE",
@@ -912,29 +935,6 @@
             "carNumber": "14",
             "time": "1:36.388",
             "laps": 13,
-            "points": null,
-            "status": "OK",
-            "classified": true,
-            "components": {}
-          },
-          {
-            "position": 18,
-            "positionText": "18",
-            "driver": {
-              "id": "mari-boya",
-              "code": "BOY",
-              "givenName": "Mari",
-              "familyName": "Boya",
-              "nationality": "Spanish"
-            },
-            "team": {
-              "id": "prema-racing",
-              "name": "PREMA Racing",
-              "color": "#f00000"
-            },
-            "carNumber": "12",
-            "time": "1:36.425",
-            "laps": 10,
             "points": null,
             "status": "OK",
             "classified": true,
