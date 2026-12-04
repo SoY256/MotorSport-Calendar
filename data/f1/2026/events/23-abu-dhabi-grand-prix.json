@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-04T11:48:49.650261Z",
+  "lastSuccessfulUpdate": "2026-12-04T14:02:13.286091Z",
   "source": {
     "name": "formula1-official",
     "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result"
@@ -524,8 +524,14 @@
           "name": "formula1-official",
           "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/practice/1"
         }
+      },
+      {
+        "type": "FP2",
+        "name": "Practice 2",
+        "startTimeUtc": "2026-12-04T13:00:00Z",
+        "results": []
       }
     ]
   },
-  "updatedAt": "2026-12-04T11:48:49.650235Z"
+  "updatedAt": "2026-12-04T14:02:12.304757Z"
 }
