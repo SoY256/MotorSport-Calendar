@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-05T13:26:24.074596Z",
+  "lastSuccessfulUpdate": "2026-12-05T13:27:29.594707Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/standings/2026/drivers"
@@ -8,7 +8,7 @@
   "data": [
     {
       "position": 1,
-      "points": 219,
+      "points": 222,
       "wins": 0,
       "id": "alexander-dunne",
       "code": "DUN",
@@ -22,7 +22,7 @@
     },
     {
       "position": 2,
-      "points": 213,
+      "points": 219,
       "wins": 0,
       "id": "nikola-tsolov",
       "code": "TSO",
@@ -50,7 +50,7 @@
     },
     {
       "position": 4,
-      "points": 175,
+      "points": 183,
       "wins": 0,
       "id": "gabriele-mini",
       "code": "MIN",
@@ -64,7 +64,7 @@
     },
     {
       "position": 5,
-      "points": 157,
+      "points": 163,
       "wins": 0,
       "id": "noel-leon",
       "code": "LEO",
@@ -78,7 +78,7 @@
     },
     {
       "position": 6,
-      "points": 137,
+      "points": 147,
       "wins": 0,
       "id": "dino-beganovic",
       "code": "BEG",
@@ -106,7 +106,7 @@
     },
     {
       "position": 8,
-      "points": 100,
+      "points": 104,
       "wins": 0,
       "id": "joshua-durksen",
       "code": "DUR",
@@ -176,7 +176,7 @@
     },
     {
       "position": 13,
-      "points": 55,
+      "points": 56,
       "wins": 0,
       "id": "oliver-goethe",
       "code": "GOE",
@@ -318,6 +318,20 @@
       "position": 23,
       "points": 2,
       "wins": 0,
+      "id": "freddie-slater",
+      "code": "SLA",
+      "givenName": "Freddie",
+      "familyName": "Slater",
+      "nationality": "British",
+      "teamIds": [
+        "invicta-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
+    },
+    {
+      "position": 24,
+      "points": 2,
+      "wins": 0,
       "id": "hiyu-yamakoshi",
       "code": "YAM",
       "givenName": "Hiyu",
@@ -329,7 +343,7 @@
       "imageUrl": "assets/portraits/faces/f2/hiyu-yamakoshi.jpg"
     },
     {
-      "position": 24,
+      "position": 25,
       "points": 2,
       "wins": 0,
       "id": "ugo-ugochukwu",
@@ -343,7 +357,7 @@
       "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
     },
     {
-      "position": 25,
+      "position": 26,
       "points": 0,
       "wins": 0,
       "id": "nicola-lacorte",
@@ -357,7 +371,21 @@
       "imageUrl": "assets/portraits/faces/f3/nicola-lacorte.jpg"
     },
     {
-      "position": 26,
+      "position": 27,
+      "points": 0,
+      "wins": 0,
+      "id": "tuukka-taponen",
+      "code": "TAP",
+      "givenName": "Tuukka",
+      "familyName": "Taponen",
+      "nationality": "Finnish",
+      "teamIds": [
+        "art-grand-prix"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/tuukka-taponen.jpg"
+    },
+    {
+      "position": 28,
       "points": 0,
       "wins": 0,
       "id": "nicolas-pino",
@@ -368,20 +396,6 @@
       "teamIds": [
         "aix-racing"
       ]
-    },
-    {
-      "position": 27,
-      "points": 0,
-      "wins": 0,
-      "id": "freddie-slater",
-      "code": "SLA",
-      "givenName": "Freddie",
-      "familyName": "Slater",
-      "nationality": "British",
-      "teamIds": [
-        "invicta-racing"
-      ],
-      "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
     }
   ]
 }
