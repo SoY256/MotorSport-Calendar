@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-06T14:56:48.204458Z",
+  "lastSuccessfulUpdate": "2026-12-06T14:57:50.792713Z",
   "source": {
     "name": "formula1-official",
     "url": "https://www.formula1.com/en/results/2026/drivers"
@@ -8,7 +8,7 @@
   "data": [
     {
       "position": 1,
-      "points": 427.0,
+      "points": 442.0,
       "wins": 10,
       "id": "antonelli",
       "code": "ANT",
@@ -22,7 +22,7 @@
     },
     {
       "position": 2,
-      "points": 316.0,
+      "points": 341.0,
       "wins": 5,
       "id": "max_verstappen",
       "code": "VER",
@@ -36,7 +36,7 @@
     },
     {
       "position": 3,
-      "points": 282.0,
+      "points": 292.0,
       "wins": 3,
       "id": "russell",
       "code": "RUS",
@@ -50,21 +50,7 @@
     },
     {
       "position": 4,
-      "points": 275.0,
-      "wins": 1,
-      "id": "hamilton",
-      "code": "HAM",
-      "givenName": "Lewis",
-      "familyName": "Hamilton",
-      "nationality": "British",
-      "teamIds": [
-        "ferrari"
-      ],
-      "imageUrl": "assets/portraits/faces/f1/lewis-hamilton.jpg"
-    },
-    {
-      "position": 5,
-      "points": 274.0,
+      "points": 286.0,
       "wins": 3,
       "id": "norris",
       "code": "NOR",
@@ -77,8 +63,22 @@
       "imageUrl": "assets/portraits/faces/f1/lando-norris.jpg"
     },
     {
+      "position": 5,
+      "points": 283.0,
+      "wins": 1,
+      "id": "hamilton",
+      "code": "HAM",
+      "givenName": "Lewis",
+      "familyName": "Hamilton",
+      "nationality": "British",
+      "teamIds": [
+        "ferrari"
+      ],
+      "imageUrl": "assets/portraits/faces/f1/lewis-hamilton.jpg"
+    },
+    {
       "position": 6,
-      "points": 256.0,
+      "points": 262.0,
       "wins": 1,
       "id": "leclerc",
       "code": "LEC",
@@ -92,7 +92,7 @@
     },
     {
       "position": 7,
-      "points": 182.0,
+      "points": 200.0,
       "wins": 0,
       "id": "piastri",
       "code": "PIA",
@@ -106,7 +106,7 @@
     },
     {
       "position": 8,
-      "points": 126.0,
+      "points": 130.0,
       "wins": 0,
       "id": "hadjar",
       "code": "HAD",
@@ -135,7 +135,7 @@
     },
     {
       "position": 10,
-      "points": 52.0,
+      "points": 54.0,
       "wins": 0,
       "id": "gasly",
       "code": "GAS",
@@ -177,7 +177,7 @@
     },
     {
       "position": 13,
-      "points": 23.0,
+      "points": 24.0,
       "wins": 0,
       "id": "bearman",
       "code": "BEA",
