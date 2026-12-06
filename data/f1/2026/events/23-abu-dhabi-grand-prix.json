@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-06T17:30:21.718108Z",
+  "lastSuccessfulUpdate": "2026-12-06T23:35:19.269182Z",
   "source": {
     "name": "formula1-official",
     "url": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/race-result"
@@ -2154,29 +2154,6 @@
             "position": 4,
             "positionText": "4",
             "driver": {
-              "id": "norris",
-              "code": "NOR",
-              "givenName": "Lando",
-              "familyName": "Norris",
-              "nationality": "British"
-            },
-            "team": {
-              "id": "team_jJ6cuwXz",
-              "name": "McLaren",
-              "color": "#F47600"
-            },
-            "carNumber": 1,
-            "time": "+8.790s",
-            "laps": 58,
-            "points": 12.0,
-            "status": null,
-            "classified": true,
-            "components": {}
-          },
-          {
-            "position": 5,
-            "positionText": "5",
-            "driver": {
               "id": "russell",
               "code": "RUS",
               "givenName": "George",
@@ -2190,6 +2167,29 @@
             },
             "carNumber": 63,
             "time": "+9.533s",
+            "laps": 58,
+            "points": 12.0,
+            "status": null,
+            "classified": true,
+            "components": {}
+          },
+          {
+            "position": 5,
+            "positionText": "5",
+            "driver": {
+              "id": "norris",
+              "code": "NOR",
+              "givenName": "Lando",
+              "familyName": "Norris",
+              "nationality": "British"
+            },
+            "team": {
+              "id": "team_jJ6cuwXz",
+              "name": "McLaren",
+              "color": "#F47600"
+            },
+            "carNumber": 1,
+            "time": "+13.790s",
             "laps": 58,
             "points": 10.0,
             "status": null,
@@ -2595,5 +2595,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-06T17:30:21.718091Z"
+  "updatedAt": "2026-12-06T23:35:19.269161Z"
 }
