@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-06T11:18:58.035687Z",
+  "lastSuccessfulUpdate": "2026-12-06T17:30:21.904124Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/racing/2026/yas-marina"
@@ -1556,29 +1556,6 @@
             "position": 1,
             "positionText": "1",
             "driver": {
-              "id": "ugo-ugochukwu",
-              "code": "UGO",
-              "givenName": "Ugo",
-              "familyName": "Ugochukwu",
-              "nationality": "American"
-            },
-            "team": {
-              "id": "van-amersfoort-racing",
-              "name": "Van Amersfoort Racing",
-              "color": "#dc4600"
-            },
-            "carNumber": "22",
-            "time": "1:11:22.566",
-            "laps": 22,
-            "points": 19,
-            "status": "OK",
-            "classified": true,
-            "components": {}
-          },
-          {
-            "position": 2,
-            "positionText": "2",
-            "driver": {
               "id": "alexander-dunne",
               "code": "DUN",
               "givenName": "Alexander",
@@ -1591,16 +1568,16 @@
               "color": "#c3a752"
             },
             "carNumber": "15",
-            "time": "+1.488s",
+            "time": "1:11:24.054",
             "laps": 22,
-            "points": 14,
+            "points": 19,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 3,
-            "positionText": "3",
+            "position": 2,
+            "positionText": "2",
             "driver": {
               "id": "dino-beganovic",
               "code": "BEG",
@@ -1614,16 +1591,16 @@
               "color": "#00b4ff"
             },
             "carNumber": "7",
-            "time": "+2.058s",
+            "time": "+0.570s",
             "laps": 22,
-            "points": 12,
+            "points": 14,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 4,
-            "positionText": "4",
+            "position": 3,
+            "positionText": "3",
             "driver": {
               "id": "john-bennett",
               "code": "BEN",
@@ -1637,16 +1614,16 @@
               "color": "#6464ff"
             },
             "carNumber": "25",
-            "time": "+3.176s",
+            "time": "+1.688s",
             "laps": 22,
-            "points": 10,
+            "points": 12,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 5,
-            "positionText": "5",
+            "position": 4,
+            "positionText": "4",
             "driver": {
               "id": "laurens-van-hoepen",
               "code": "HOE",
@@ -1660,16 +1637,16 @@
               "color": "#6464ff"
             },
             "carNumber": "24",
-            "time": "+6.794s",
+            "time": "+5.306s",
             "laps": 22,
-            "points": 8,
+            "points": 10,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 6,
-            "positionText": "6",
+            "position": 5,
+            "positionText": "5",
             "driver": {
               "id": "noel-leon",
               "code": "LEO",
@@ -1683,16 +1660,16 @@
               "color": "#7c7c7c"
             },
             "carNumber": "5",
-            "time": "+8.038s",
+            "time": "+6.550s",
             "laps": 22,
-            "points": 6,
+            "points": 8,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 7,
-            "positionText": "7",
+            "position": 6,
+            "positionText": "6",
             "driver": {
               "id": "tasanapol-inthraphuvasak",
               "code": "INT",
@@ -1706,16 +1683,16 @@
               "color": "#af2f22"
             },
             "carNumber": "17",
-            "time": "+12.753s",
+            "time": "+11.265s",
             "laps": 22,
-            "points": 4,
+            "points": 6,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 8,
-            "positionText": "8",
+            "position": 7,
+            "positionText": "7",
             "driver": {
               "id": "ritomo-miyata",
               "code": "MIY",
@@ -1729,16 +1706,16 @@
               "color": "#a0b4c8"
             },
             "carNumber": "3",
-            "time": "+16.129s",
+            "time": "+14.641s",
             "laps": 22,
-            "points": 3,
+            "points": 4,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 9,
-            "positionText": "9",
+            "position": 8,
+            "positionText": "8",
             "driver": {
               "id": "sebastian-montoya",
               "code": "MON",
@@ -1752,16 +1729,16 @@
               "color": "#00b4ff"
             },
             "carNumber": "8",
-            "time": "+18.195s",
+            "time": "+16.707s",
             "laps": 22,
-            "points": 2,
+            "points": 3,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 10,
-            "positionText": "10",
+            "position": 9,
+            "positionText": "9",
             "driver": {
               "id": "freddie-slater",
               "code": "SLA",
@@ -1775,16 +1752,16 @@
               "color": "#ffff00"
             },
             "carNumber": "1",
-            "time": "+18.761s",
+            "time": "+17.273s",
             "laps": 22,
-            "points": 2,
+            "points": 3,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 11,
-            "positionText": "11",
+            "position": 10,
+            "positionText": "10",
             "driver": {
               "id": "rafael-villagomez",
               "code": "VIL",
@@ -1798,16 +1775,16 @@
               "color": "#dc4600"
             },
             "carNumber": "23",
-            "time": "+19.288s",
+            "time": "+17.800s",
             "laps": 22,
-            "points": 0,
+            "points": 1,
             "status": "OK",
             "classified": true,
             "components": {}
           },
           {
-            "position": 12,
-            "positionText": "12",
+            "position": 11,
+            "positionText": "11",
             "driver": {
               "id": "martinius-stenshorne",
               "code": "STE",
@@ -1821,7 +1798,7 @@
               "color": "#c3a752"
             },
             "carNumber": "14",
-            "time": "+22.607s",
+            "time": "+21.119s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1829,8 +1806,8 @@
             "components": {}
           },
           {
-            "position": 13,
-            "positionText": "13",
+            "position": 12,
+            "positionText": "12",
             "driver": {
               "id": "joshua-durksen",
               "code": "DUR",
@@ -1844,7 +1821,7 @@
               "color": "#ffff00"
             },
             "carNumber": "2",
-            "time": "+26.870s",
+            "time": "+25.382s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1852,8 +1829,8 @@
             "components": {}
           },
           {
-            "position": 14,
-            "positionText": "14",
+            "position": 13,
+            "positionText": "13",
             "driver": {
               "id": "gabriele-mini",
               "code": "MIN",
@@ -1867,7 +1844,7 @@
               "color": "#ff9141"
             },
             "carNumber": "9",
-            "time": "+28.549s",
+            "time": "+27.061s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1875,8 +1852,8 @@
             "components": {}
           },
           {
-            "position": 15,
-            "positionText": "15",
+            "position": 14,
+            "positionText": "14",
             "driver": {
               "id": "nicola-lacorte",
               "code": "LAC",
@@ -1890,7 +1867,7 @@
               "color": "#f00000"
             },
             "carNumber": "11",
-            "time": "+37.090s",
+            "time": "+35.602s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1898,8 +1875,8 @@
             "components": {}
           },
           {
-            "position": 16,
-            "positionText": "16",
+            "position": 15,
+            "positionText": "15",
             "driver": {
               "id": "emerson-fittipaldi",
               "code": "FIT",
@@ -1913,7 +1890,7 @@
               "color": "#64f00f"
             },
             "carNumber": "20",
-            "time": "+42.440s",
+            "time": "+40.952s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1921,8 +1898,8 @@
             "components": {}
           },
           {
-            "position": 17,
-            "positionText": "17",
+            "position": 16,
+            "positionText": "16",
             "driver": {
               "id": "nicolas-pino",
               "code": "PIN",
@@ -1936,7 +1913,7 @@
               "color": "#64f00f"
             },
             "carNumber": "21",
-            "time": "+43.732s",
+            "time": "+42.244s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -1944,8 +1921,8 @@
             "components": {}
           },
           {
-            "position": 18,
-            "positionText": "18",
+            "position": 17,
+            "positionText": "17",
             "driver": {
               "id": "roman-bilinski",
               "code": "BIL",
@@ -1959,7 +1936,7 @@
               "color": "#a0b4c8"
             },
             "carNumber": "4",
-            "time": "+61.393s",
+            "time": "+59.905s",
             "laps": 22,
             "points": 0,
             "status": "OK",
@@ -2055,6 +2032,29 @@
             "laps": 0,
             "points": 0,
             "status": "DNF",
+            "classified": false,
+            "components": {}
+          },
+          {
+            "position": null,
+            "positionText": "DQ",
+            "driver": {
+              "id": "ugo-ugochukwu",
+              "code": "UGO",
+              "givenName": "Ugo",
+              "familyName": "Ugochukwu",
+              "nationality": "American"
+            },
+            "team": {
+              "id": "van-amersfoort-racing",
+              "name": "Van Amersfoort Racing",
+              "color": "#dc4600"
+            },
+            "carNumber": "22",
+            "time": "DSQ",
+            "laps": null,
+            "points": 0,
+            "status": "DSQ",
             "classified": false,
             "components": {}
           }
