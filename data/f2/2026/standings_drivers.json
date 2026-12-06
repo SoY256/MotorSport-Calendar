@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-06T11:17:57.878056Z",
+  "lastSuccessfulUpdate": "2026-12-06T11:18:58.035687Z",
   "source": {
     "name": "official-formula-series",
     "url": "https://www.fiaformula2.com/en/standings/2026/drivers"
@@ -8,7 +8,7 @@
   "data": [
     {
       "position": 1,
-      "points": 223,
+      "points": 237,
       "wins": 0,
       "id": "alexander-dunne",
       "code": "DUN",
@@ -64,7 +64,7 @@
     },
     {
       "position": 5,
-      "points": 160,
+      "points": 166,
       "wins": 0,
       "id": "noel-leon",
       "code": "LEO",
@@ -78,7 +78,7 @@
     },
     {
       "position": 6,
-      "points": 147,
+      "points": 159,
       "wins": 0,
       "id": "dino-beganovic",
       "code": "BEG",
@@ -120,7 +120,7 @@
     },
     {
       "position": 9,
-      "points": 96,
+      "points": 104,
       "wins": 0,
       "id": "laurens-van-hoepen",
       "code": "HOE",
@@ -148,7 +148,7 @@
     },
     {
       "position": 11,
-      "points": 82,
+      "points": 85,
       "wins": 0,
       "id": "ritomo-miyata",
       "code": "MIY",
@@ -162,7 +162,7 @@
     },
     {
       "position": 12,
-      "points": 71,
+      "points": 75,
       "wins": 0,
       "id": "tasanapol-inthraphuvasak",
       "code": "INT",
@@ -190,6 +190,20 @@
     },
     {
       "position": 14,
+      "points": 48,
+      "wins": 0,
+      "id": "john-bennett",
+      "code": "BEN",
+      "givenName": "John",
+      "familyName": "Bennett",
+      "nationality": "British",
+      "teamIds": [
+        "trident"
+      ],
+      "imageUrl": "assets/portraits/faces/f2/john-bennett.jpg"
+    },
+    {
+      "position": 15,
       "points": 43,
       "wins": 0,
       "id": "rafael-villagomez",
@@ -201,20 +215,6 @@
         "van-amersfoort-racing"
       ],
       "imageUrl": "assets/portraits/faces/f2/rafael-villagomez.jpg"
-    },
-    {
-      "position": 15,
-      "points": 38,
-      "wins": 0,
-      "id": "john-bennett",
-      "code": "BEN",
-      "givenName": "John",
-      "familyName": "Bennett",
-      "nationality": "British",
-      "teamIds": [
-        "trident"
-      ],
-      "imageUrl": "assets/portraits/faces/f2/john-bennett.jpg"
     },
     {
       "position": 16,
@@ -232,7 +232,7 @@
     },
     {
       "position": 17,
-      "points": 31,
+      "points": 33,
       "wins": 0,
       "id": "sebastian-montoya",
       "code": "MON",
@@ -276,6 +276,20 @@
       "position": 20,
       "points": 21,
       "wins": 0,
+      "id": "ugo-ugochukwu",
+      "code": "UGO",
+      "givenName": "Ugo",
+      "familyName": "Ugochukwu",
+      "nationality": "American",
+      "teamIds": [
+        "van-amersfoort-racing"
+      ],
+      "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
+    },
+    {
+      "position": 21,
+      "points": 21,
+      "wins": 0,
       "id": "mari-boya",
       "code": "BOY",
       "givenName": "Mari",
@@ -287,7 +301,7 @@
       "imageUrl": "assets/portraits/faces/f2/mari-boya.jpg"
     },
     {
-      "position": 21,
+      "position": 22,
       "points": 15,
       "wins": 0,
       "id": "nico-varrone",
@@ -301,7 +315,7 @@
       "imageUrl": "assets/portraits/faces/f2/nico-varrone.jpg"
     },
     {
-      "position": 22,
+      "position": 23,
       "points": 10,
       "wins": 0,
       "id": "cian-shields",
@@ -315,8 +329,8 @@
       "imageUrl": "assets/portraits/faces/f2/cian-shields.jpg"
     },
     {
-      "position": 23,
-      "points": 2,
+      "position": 24,
+      "points": 6,
       "wins": 0,
       "id": "freddie-slater",
       "code": "SLA",
@@ -329,7 +343,7 @@
       "imageUrl": "assets/portraits/faces/f3/freddie-slater.jpg"
     },
     {
-      "position": 24,
+      "position": 25,
       "points": 2,
       "wins": 0,
       "id": "hiyu-yamakoshi",
@@ -341,20 +355,6 @@
         "van-amersfoort-racing"
       ],
       "imageUrl": "assets/portraits/faces/f2/hiyu-yamakoshi.jpg"
-    },
-    {
-      "position": 25,
-      "points": 2,
-      "wins": 0,
-      "id": "ugo-ugochukwu",
-      "code": "UGO",
-      "givenName": "Ugo",
-      "familyName": "Ugochukwu",
-      "nationality": "American",
-      "teamIds": [
-        "van-amersfoort-racing"
-      ],
-      "imageUrl": "assets/portraits/faces/f3/ugo-ugochukwu.jpg"
     },
     {
       "position": 26,
