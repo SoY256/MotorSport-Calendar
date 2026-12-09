@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2026-12-09T01:59:47.060003Z",
+  "lastSuccessfulUpdate": "2026-12-09T14:16:58.619842Z",
   "source": {
     "name": "official-next-season-calendar",
     "url": "https://www.formula1.com/en/racing/2027"
@@ -22,12 +22,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-03-12T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-03-12T15:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-03-13T12:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-03-13T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-03-14T11:00:00Z",
+          "startTimeUtc": "2027-03-14T15:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/01-bahrain-grand-prix.json"
@@ -48,12 +75,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-03-19T13:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-03-19T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-03-20T13:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-03-20T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-03-21T11:00:00Z",
+          "startTimeUtc": "2027-03-21T18:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/02-saudi-arabian-grand-prix.json"
@@ -74,12 +128,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-04-02T01:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-04-02T05:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-04-03T01:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-04-03T05:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-04-04T04:00:00Z",
+          "startTimeUtc": "2027-04-04T05:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/03-australian-grand-prix.json"
@@ -100,12 +181,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-04-09T02:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-04-09T06:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-04-10T02:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-04-10T06:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-04-11T05:00:00Z",
+          "startTimeUtc": "2027-04-11T06:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/04-japanese-grand-prix.json"
@@ -126,12 +234,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-04-16T05:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-04-16T09:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-04-17T04:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-04-17T08:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-04-18T06:00:00Z",
+          "startTimeUtc": "2027-04-18T07:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/05-chinese-grand-prix.json"
@@ -152,12 +287,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-04-30T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-04-30T21:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-05-01T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-05-01T20:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-05-02T20:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/06-miami-grand-prix.json"
@@ -178,12 +340,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-05-21T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-05-21T20:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-05-22T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-05-22T20:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-05-23T20:00:00Z",
+          "startTimeUtc": "2027-05-23T19:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/07-canadian-grand-prix.json"
@@ -204,12 +393,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-06-04T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-06-04T14:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-06-05T10:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-06-05T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-06-06T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/08-monaco-grand-prix.json"
@@ -230,12 +446,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-06-18T12:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-06-18T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-06-19T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-06-19T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-06-20T14:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/09-portuguese-grand-prix.json"
@@ -256,12 +499,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-07-02T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-07-02T15:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-07-03T11:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-07-03T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-07-04T14:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/10-british-grand-prix.json"
@@ -282,12 +552,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-07-09T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-07-09T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-07-10T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-07-10T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-07-11T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/11-austrian-grand-prix.json"
@@ -308,12 +605,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-07-23T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-07-23T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-07-24T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-07-24T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-07-25T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/12-belgian-grand-prix.json"
@@ -334,12 +658,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-07-30T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-07-30T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-07-31T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-07-31T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-08-01T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/13-hungarian-grand-prix.json"
@@ -360,12 +711,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-09-03T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-09-03T14:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-09-04T10:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-09-04T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-09-05T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/14-italian-grand-prix.json"
@@ -386,12 +764,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-09-10T11:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-09-10T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-09-11T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-09-11T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
           "startTimeUtc": "2027-09-12T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/15-spanish-grand-prix.json"
@@ -412,12 +817,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-09-24T08:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-09-24T12:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-09-25T08:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-09-25T12:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-09-26T10:00:00Z",
+          "startTimeUtc": "2027-09-26T11:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/16-azerbaijan-grand-prix.json"
@@ -438,12 +870,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-10-01T10:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-10-01T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-10-02T09:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-10-02T13:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-10-03T11:00:00Z",
+          "startTimeUtc": "2027-10-03T12:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/17-turkish-grand-prix.json"
@@ -464,12 +923,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-10-08T09:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-10-08T13:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-10-09T09:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-10-09T13:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-10-10T06:00:00Z",
+          "startTimeUtc": "2027-10-10T12:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/18-singapore-grand-prix.json"
@@ -490,12 +976,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-10-22T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-10-22T21:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-10-23T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-10-23T21:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-10-24T21:00:00Z",
+          "startTimeUtc": "2027-10-24T20:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/19-united-states-grand-prix.json"
@@ -516,12 +1029,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-10-29T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-10-29T21:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-10-30T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-10-30T21:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-10-31T21:00:00Z",
+          "startTimeUtc": "2027-10-31T20:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/20-mexican-grand-prix.json"
@@ -542,12 +1082,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-11-05T14:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-11-05T18:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-11-06T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-11-06T18:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-11-07T18:00:00Z",
+          "startTimeUtc": "2027-11-07T17:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/21-sao-paulo-grand-prix.json"
@@ -568,12 +1135,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-11-19T00:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP2",
+          "name": "Practice 2",
+          "startTimeUtc": "2027-11-19T04:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "FP3",
+          "name": "Practice 3",
+          "startTimeUtc": "2027-11-20T00:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-11-20T04:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-11-20T23:00:00Z",
+          "startTimeUtc": "2027-11-21T04:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/22-las-vegas-grand-prix.json"
@@ -594,12 +1188,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-12-03T13:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-12-03T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-12-04T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-12-04T18:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-12-05T11:00:00Z",
+          "startTimeUtc": "2027-12-05T16:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/23-qatar-grand-prix.json"
@@ -620,12 +1241,39 @@
       },
       "sessions": [
         {
+          "type": "FP1",
+          "name": "Practice 1",
+          "startTimeUtc": "2027-12-10T09:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "SQ",
+          "name": "Sprint Qualifying",
+          "startTimeUtc": "2027-12-10T13:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 45
+        },
+        {
+          "type": "SPRINT",
+          "name": "Sprint",
+          "startTimeUtc": "2027-12-11T10:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
+          "type": "Q",
+          "name": "Qualifying",
+          "startTimeUtc": "2027-12-11T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        },
+        {
           "type": "R",
           "name": "Race",
-          "startTimeUtc": "2027-12-12T10:00:00Z",
+          "startTimeUtc": "2027-12-12T13:00:00Z",
           "cancelled": false,
-          "durationMinutes": 120,
-          "timeTbc": true
+          "durationMinutes": 120
         }
       ],
       "resultsPath": "events/24-abu-dhabi-grand-prix.json"
