@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +25,7 @@ class NotificationPreferences {
     final types = await prefs.getStringList('notificationTypes') ?? ['race'];
     final pl = await prefs.getString('language') == 'pl';
     final leadMinutes = await prefs.getInt('notificationLeadMinutes') ?? 0;
-    final now = DateTime.now();
+    final now = clock.now();
     final entries = <Map<String, Object>>[];
     if (enabled) {
       for (final event in value) {

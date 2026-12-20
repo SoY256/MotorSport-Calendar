@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,7 @@ class _TrackCalendar extends AssetCalendarRepository {
   @override
   Future<CalendarData> load() async => CalendarData(
     schemaVersion: 1,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: clock.now().toUtc(),
     events: [event],
   );
 }
@@ -25,7 +26,7 @@ void main() {
   testWidgets(
     'track date preserves its own year and does not repeat in another year',
     (tester) async {
-      final year = DateTime.now().year + 1;
+      final year = clock.now().year + 1;
       final event = RaceEvent(
         id: 'year-boundary',
         seriesId: 'gtwc-asia',

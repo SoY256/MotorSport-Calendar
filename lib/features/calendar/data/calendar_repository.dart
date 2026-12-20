@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -136,7 +137,7 @@ class NetworkFirstCalendarRepository implements CalendarRepository {
           .resolve(path)
           .replace(
             queryParameters: {
-              'refresh': DateTime.now().millisecondsSinceEpoch.toString(),
+              'refresh': clock.now().millisecondsSinceEpoch.toString(),
             },
           );
       final response = await _client
@@ -341,7 +342,7 @@ class NetworkFirstCalendarRepository implements CalendarRepository {
     RaceEvent event,
     EventResults results,
   ) {
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final scheduled = {
       for (final session in event.sessions) session.type: session,
     };
@@ -365,7 +366,7 @@ class NetworkFirstCalendarRepository implements CalendarRepository {
     EventResults base,
   ) async {
     base = await _withOfficialF1Results(event, base);
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final available = {
       for (final session in base.sessions)
         if (session.hasPublishedOutcome) session.type,
@@ -451,7 +452,7 @@ class NetworkFirstCalendarRepository implements CalendarRepository {
     RaceEvent event,
     EventResults base,
   ) async {
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final received = {
       for (final session in base.sessions)
         if (session.hasPublishedOutcome) session.type,

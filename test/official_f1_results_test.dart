@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -50,7 +51,7 @@ void main() {
           RaceSession(
             type: 'Q',
             name: 'Qualifying',
-            startTimeUtc: DateTime.now().toUtc().subtract(
+            startTimeUtc: clock.now().toUtc().subtract(
               const Duration(minutes: 30),
             ),
             cancelled: false,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -396,7 +397,7 @@ class _RaceCountdownState extends State<RaceCountdown> {
 
   @override
   Widget build(BuildContext context) {
-    var left = widget.target.difference(DateTime.now().toUtc());
+    var left = widget.target.difference(clock.now().toUtc());
     if (left.isNegative) left = Duration.zero;
     final values = [
       left.inDays,

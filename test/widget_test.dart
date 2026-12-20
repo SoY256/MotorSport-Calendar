@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,9 +16,11 @@ import 'package:secar/features/settings/presentation/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:secar/features/settings/presentation/notification_settings.dart';
 
+import 'support/bundle_snapshot.dart';
+
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets(
+    testWidgetsAtBundleSnapshot(
       'completed events have a subtle distinct background in $brightness',
       (tester) async {
         final calendar = await tester.runAsync(
@@ -300,9 +303,7 @@ void main() {
         RaceSession(
           type: 'FP1',
           name: 'Practice 1',
-          startTimeUtc: DateTime.now().toUtc().subtract(
-            const Duration(hours: 3),
-          ),
+          startTimeUtc: clock.now().toUtc().subtract(const Duration(hours: 3)),
           cancelled: false,
           durationMinutes: 60,
         ),
@@ -352,7 +353,9 @@ void main() {
     },
   );
 
-  testWidgets('calendar fits a narrow phone without overflow', (tester) async {
+  testWidgetsAtBundleSnapshot('calendar fits a narrow phone without overflow', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -377,89 +380,93 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings tiles use logos without visible name captions', (
+  testWidgetsAtBundleSnapshot(
+    'settings tiles use logos without visible name captions',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            calendarRepositoryProvider.overrideWithValue(
+              AssetCalendarRepository(),
+            ),
+          ],
+          child: const MotorsportCalendarApp(),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Settings'));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('iRacing'), findsNothing);
+      expect(find.text('Le Mans Ultimate'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgetsAtBundleSnapshot(
+    'Android back restores visited views before asking to exit',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            calendarRepositoryProvider.overrideWithValue(
+              AssetCalendarRepository(),
+            ),
+          ],
+          child: const MotorsportCalendarApp(),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.byIcon(Icons.tune_outlined));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.emoji_events_outlined),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        0,
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(TextButton), findsOneWidget);
+      expect(find.byType(FilledButton), findsOneWidget);
+
+      await tester.tap(find.byType(TextButton));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgetsAtBundleSnapshot('portrait standings fit a narrow phone', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          calendarRepositoryProvider.overrideWithValue(
-            AssetCalendarRepository(),
-          ),
-        ],
-        child: const MotorsportCalendarApp(),
-      ),
-    );
-    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Settings'));
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(find.text('iRacing'), findsNothing);
-    expect(find.text('Le Mans Ultimate'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Android back restores visited views before asking to exit', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          calendarRepositoryProvider.overrideWithValue(
-            AssetCalendarRepository(),
-          ),
-        ],
-        child: const MotorsportCalendarApp(),
-      ),
-    );
-    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
-    await tester.pump(const Duration(seconds: 1));
-
-    await tester.tap(find.byIcon(Icons.tune_outlined));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
-    );
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byIcon(Icons.emoji_events_outlined),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
-    );
-
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      0,
-    );
-
-    await tester.binding.handlePopRoute();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.byType(TextButton), findsOneWidget);
-    expect(find.byType(FilledButton), findsOneWidget);
-
-    await tester.tap(find.byType(TextButton));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('portrait standings fit a narrow phone', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -488,67 +495,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('one season at a time: list, details and standings per year', (
-    tester,
-  ) async {
-    final calendar = await tester.runAsync(
-      () => AssetCalendarRepository().load(),
-    );
-    expect(calendar!.events.map((event) => event.season).toSet(), {2026, 2027});
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          calendarRepositoryProvider.overrideWithValue(
-            _LoadedCalendarRepository(calendar),
-          ),
-        ],
-        child: const MotorsportCalendarApp(),
-      ),
-    );
-    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
-    await tester.pump(const Duration(seconds: 1));
-    final title = RegExp(r'^(SEASON|SEZON) (\d{4})$');
-    String season() => find
-        .textContaining(title)
-        .evaluate()
-        .map((element) => (element.widget as Text).data!)
-        .first
-        .split(' ')
-        .last;
-
-    // The season being raced is shown first; the next one is one tap away.
-    expect(season(), '2026');
-    expect(find.text('2026'), findsOneWidget);
-    expect(find.text('2027'), findsOneWidget);
-    await tester.tap(find.text('2027'));
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(season(), '2027');
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byIcon(Icons.emoji_events_outlined),
-      ),
-    );
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  testWidgetsAtBundleSnapshot(
+    'one season at a time: list, details and standings per year',
+    (tester) async {
+      final calendar = await tester.runAsync(
+        () => AssetCalendarRepository().load(),
       );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.textContaining(RegExp('starts on|rusza')), findsOneWidget);
-
-    await tester.tap(find.text('2026'));
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      expect(calendar!.events.map((event) => event.season).toSet(), {
+        2026,
+        2027,
+      });
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            calendarRepositoryProvider.overrideWithValue(
+              _LoadedCalendarRepository(calendar),
+            ),
+          ],
+          child: const MotorsportCalendarApp(),
+        ),
       );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Andrea Kimi Antonelli'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+      await tester.pump(const Duration(seconds: 1));
+      final title = RegExp(r'^(SEASON|SEZON) (\d{4})$');
+      String season() => find
+          .textContaining(title)
+          .evaluate()
+          .map((element) => (element.widget as Text).data!)
+          .first
+          .split(' ')
+          .last;
+
+      // The season being raced is shown first; the next one is one tap away.
+      expect(season(), '2026');
+      expect(find.text('2026'), findsOneWidget);
+      expect(find.text('2027'), findsOneWidget);
+      await tester.tap(find.text('2027'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(season(), '2027');
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.emoji_events_outlined),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining(RegExp('starts on|rusza')), findsOneWidget);
+
+      await tester.tap(find.text('2026'));
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Andrea Kimi Antonelli'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
   test('saved GT Europe cup selections migrate to the merged series', () {
     expect(migrateSeriesIds({'f1', 'gtwc-sprint', 'gtwc-endurance'}), {
       'f1',
@@ -557,187 +568,189 @@ void main() {
     expect(seriesLabel('igtc'), 'GT INTERNATIONAL');
   });
 
-  testWidgets('GT3 championships can be switched on and off in settings', (
-    tester,
-  ) async {
-    final calendar = await tester.runAsync(
-      () => AssetCalendarRepository().load(),
-    );
-    expect(
-      calendar!.events.map((event) => event.seriesId).toSet(),
-      containsAll(gt3SeriesIds),
-    );
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          calendarRepositoryProvider.overrideWithValue(
-            _LoadedCalendarRepository(calendar),
-          ),
-        ],
-        child: const MotorsportCalendarApp(),
-      ),
-    );
-    await tester.pump(const Duration(seconds: 1));
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(MotorsportCalendarApp)),
-    );
-    expect(
-      container.read(settingsProvider).motorsportCategories,
-      containsAll(gt3SeriesIds),
-    );
+  testWidgetsAtBundleSnapshot(
+    'GT3 championships can be switched on and off in settings',
+    (tester) async {
+      final calendar = await tester.runAsync(
+        () => AssetCalendarRepository().load(),
+      );
+      expect(
+        calendar!.events.map((event) => event.seriesId).toSet(),
+        containsAll(gt3SeriesIds),
+      );
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            calendarRepositoryProvider.overrideWithValue(
+              _LoadedCalendarRepository(calendar),
+            ),
+          ],
+          child: const MotorsportCalendarApp(),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MotorsportCalendarApp)),
+      );
+      expect(
+        container.read(settingsProvider).motorsportCategories,
+        containsAll(gt3SeriesIds),
+      );
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byIcon(Icons.tune_outlined),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    await _scrollTo(tester, find.byKey(const ValueKey('gt3-all')));
-    await tester.tap(find.byKey(const ValueKey('gt3-all')));
-    await tester.pump(const Duration(milliseconds: 300));
-    var selected = container.read(settingsProvider).motorsportCategories;
-    expect(selected.intersection(gt3SeriesIds), isEmpty);
-    expect(selected, contains('f1'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.tune_outlined),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      await _scrollTo(tester, find.byKey(const ValueKey('gt3-all')));
+      await tester.tap(find.byKey(const ValueKey('gt3-all')));
+      await tester.pump(const Duration(milliseconds: 300));
+      var selected = container.read(settingsProvider).motorsportCategories;
+      expect(selected.intersection(gt3SeriesIds), isEmpty);
+      expect(selected, contains('f1'));
 
-    await _scrollTo(tester, find.byKey(const ValueKey('gt3-igtc')));
-    await tester.tap(find.byKey(const ValueKey('gt3-igtc')));
-    await tester.pump(const Duration(milliseconds: 300));
-    selected = container.read(settingsProvider).motorsportCategories;
-    expect(selected.intersection(gt3SeriesIds), {'igtc'});
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      await _scrollTo(tester, find.byKey(const ValueKey('gt3-igtc')));
+      await tester.tap(find.byKey(const ValueKey('gt3-igtc')));
+      await tester.pump(const Duration(milliseconds: 300));
+      selected = container.read(settingsProvider).motorsportCategories;
+      expect(selected.intersection(gt3SeriesIds), {'igtc'});
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
-  testWidgets('calendar, results, standings and settings work end to end', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({'language': 'pl'});
-    final repository = AssetCalendarRepository();
-    final calendar = (await tester.runAsync(repository.load))!;
-    final australian = calendar.events.firstWhere(
-      (event) => event.seriesId == 'f1' && event.round == 1,
-    );
-    final australianResults = (await tester.runAsync(
-      () => repository.loadResults(australian),
-    ))!;
-    expect(australianResults.sessions, isNotEmpty);
-    expect(
-      australianResults.sessions.any(
-        (session) => session.type == 'R' && session.results.isNotEmpty,
-      ),
-      isTrue,
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [calendarRepositoryProvider.overrideWithValue(repository)],
-        child: const MotorsportCalendarApp(),
-      ),
-    );
-    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 500)),
-    );
-    await tester.pump(const Duration(seconds: 1));
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(MotorsportCalendarApp)),
-    );
-    container.read(settingsProvider.notifier).setLanguage(AppLanguage.polish);
-    await tester.pump(const Duration(milliseconds: 300));
+  testWidgetsAtBundleSnapshot(
+    'calendar, results, standings and settings work end to end',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({'language': 'pl'});
+      final repository = AssetCalendarRepository();
+      final calendar = (await tester.runAsync(repository.load))!;
+      final australian = calendar.events.firstWhere(
+        (event) => event.seriesId == 'f1' && event.round == 1,
+      );
+      final australianResults = (await tester.runAsync(
+        () => repository.loadResults(australian),
+      ))!;
+      expect(australianResults.sessions, isNotEmpty);
+      expect(
+        australianResults.sessions.any(
+          (session) => session.type == 'R' && session.results.isNotEmpty,
+        ),
+        isTrue,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [calendarRepositoryProvider.overrideWithValue(repository)],
+          child: const MotorsportCalendarApp(),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MotorsportCalendarApp)),
+      );
+      container.read(settingsProvider.notifier).setLanguage(AppLanguage.polish);
+      await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Kalendarz'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Miesiąc'), findsOneWidget);
-    expect(find.text('Tydzień'), findsOneWidget);
-    await tester.tap(find.text('Tydzień'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Lista'));
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Kalendarz'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Miesiąc'), findsOneWidget);
+      expect(find.text('Tydzień'), findsOneWidget);
+      await tester.tap(find.text('Tydzień'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Lista'));
+      await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.text('Szczegóły'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Szczegóły'), findsWidgets);
-    await tester.tap(find.text('Lista'));
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Szczegóły'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Szczegóły'), findsWidgets);
+      await tester.tap(find.text('Lista'));
+      await tester.pump(const Duration(milliseconds: 300));
 
-    await _scrollTo(tester, find.text('Australian Grand Prix'));
-    expect(find.text('Australian Grand Prix'), findsWidgets);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is RacingFlag && widget.countryCode == 'AUS',
-      ),
-      findsWidgets,
-    );
-    _scrollToTop(tester);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Wszystkie'), findsOneWidget);
-    expect(find.text('INDYCAR'), findsWidgets);
-    expect(find.text('INDY NXT'), findsWidgets);
-    await tester.tap(find.text('IMSA').first);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Australian Grand Prix'), findsNothing);
-    await tester.tap(find.text('Wszystkie'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
+      await _scrollTo(tester, find.text('Australian Grand Prix'));
+      expect(find.text('Australian Grand Prix'), findsWidgets);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is RacingFlag && widget.countryCode == 'AUS',
+        ),
+        findsWidgets,
+      );
+      _scrollToTop(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Wszystkie'), findsOneWidget);
+      expect(find.text('INDYCAR'), findsWidgets);
+      expect(find.text('INDY NXT'), findsWidgets);
+      await tester.tap(find.text('IMSA').first);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Australian Grand Prix'), findsNothing);
+      await tester.tap(find.text('Wszystkie'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
 
-    tester.widget<Switch>(find.byType(Switch).first).onChanged!(true);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
-    expect(find.text('Australian Grand Prix'), findsNothing);
-    tester.widget<Switch>(find.byType(Switch).first).onChanged!(false);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
-    await _scrollTo(tester, find.text('Australian Grand Prix'));
-    expect(find.text('Australian Grand Prix'), findsWidgets);
+      tester.widget<Switch>(find.byType(Switch).first).onChanged!(true);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
+      expect(find.text('Australian Grand Prix'), findsNothing);
+      tester.widget<Switch>(find.byType(Switch).first).onChanged!(false);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Ukryj ukończone wyścigi'), findsOneWidget);
+      await _scrollTo(tester, find.text('Australian Grand Prix'));
+      expect(find.text('Australian Grand Prix'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Australian Grand Prix').first);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 80));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Australian Grand Prix').first);
-    await tester.pump();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Szczegóły'), findsWidgets);
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pump(const Duration(milliseconds: 500));
-    // The list's first match is the announced 2027 race.
-    await tester.tap(find.textContaining('• Australian Grand Prix').last);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('Długość toru'), findsOneWidget);
+      await tester.ensureVisible(find.text('Australian Grand Prix').first);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 80));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Australian Grand Prix').first);
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Szczegóły'), findsWidgets);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pump(const Duration(milliseconds: 500));
+      // The list's first match is the announced 2027 race.
+      await tester.tap(find.textContaining('• Australian Grand Prix').last);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('Długość toru'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.emoji_events_outlined));
-    await tester.pump();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Andrea Kimi Antonelli'), findsOneWidget);
-    expect(find.textContaining('PKT'), findsWidgets);
-    expect(find.textContaining('Wygrane:'), findsNothing);
+      await tester.tap(find.byIcon(Icons.emoji_events_outlined));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Andrea Kimi Antonelli'), findsOneWidget);
+      expect(find.textContaining('PKT'), findsWidgets);
+      expect(find.textContaining('Wygrane:'), findsNothing);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.byIcon(Icons.tune_outlined),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.byIcon(Icons.tune_outlined),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
-  testWidgets(
+  testWidgetsAtBundleSnapshot(
     'details show completed session results before the weekend ends',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
@@ -768,7 +781,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  testWidgetsAtBundleSnapshot(
     'past sessions without a classification are not shown as scheduled',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
@@ -778,9 +791,7 @@ void main() {
           RaceSession(
             type: 'Q1',
             name: 'Qualifying 1',
-            startTimeUtc: DateTime.now().toUtc().subtract(
-              const Duration(days: 3),
-            ),
+            startTimeUtc: clock.now().toUtc().subtract(const Duration(days: 3)),
             cancelled: false,
             durationMinutes: 15,
           ),
@@ -815,7 +826,7 @@ class _InProgressWeekendRepository implements CalendarRepository {
     String seriesId = 'f1',
     List<RaceSession> extraSessions = const [],
   }) {
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     event = RaceEvent(
       id: 'test-weekend',
       seriesId: seriesId,
@@ -854,7 +865,7 @@ class _InProgressWeekendRepository implements CalendarRepository {
   @override
   Future<CalendarData> load() async => CalendarData(
     schemaVersion: 1,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: clock.now().toUtc(),
     events: [event],
   );
 
@@ -911,7 +922,7 @@ class _EmptyResultsRepository implements CalendarRepository {
   @override
   Future<CalendarData> load() async => CalendarData(
     schemaVersion: 1,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: clock.now().toUtc(),
     events: [event],
   );
 

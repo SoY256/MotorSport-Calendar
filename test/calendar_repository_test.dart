@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,8 @@ import 'package:secar/features/settings/domain/app_settings.dart';
 import 'package:secar/features/settings/presentation/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/bundle_snapshot.dart';
+
 RaceEvent newEvent(String series, {String type = 'R'}) => RaceEvent(
   id: '$series-new-event',
   seriesId: series,
@@ -28,7 +31,7 @@ RaceEvent newEvent(String series, {String type = 'R'}) => RaceEvent(
     RaceSession(
       type: type,
       name: type == 'FP1' ? 'Practice 1' : 'Race',
-      startTimeUtc: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+      startTimeUtc: clock.now().toUtc().subtract(const Duration(days: 1)),
       cancelled: false,
       durationMinutes: 60,
     ),
@@ -92,7 +95,7 @@ class SingleEventRepository extends AssetCalendarRepository {
   @override
   Future<CalendarData> load() async => CalendarData(
     schemaVersion: 1,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: clock.now().toUtc(),
     events: [event],
   );
 
@@ -283,7 +286,7 @@ void main() {
   );
 
   for (final language in AppLanguage.values) {
-    testWidgets(
+    testWidgetsAtBundleSnapshot(
       'non-classification explains the missing practice in $language',
       (tester) async {
         final event = newEvent('f1', type: 'FP1');
@@ -328,44 +331,48 @@ void main() {
     );
   }
 
-  testWidgets('Vegas sessions are newest first with only the race expanded', (
-    tester,
-  ) async {
-    final assets = AssetCalendarRepository();
-    final calendar = (await tester.runAsync(assets.load))!;
-    final vegas = calendar.events.firstWhere(
-      (event) =>
-          event.seriesId == 'f1' &&
-          event.season == 2026 &&
-          event.name == 'Las Vegas Grand Prix',
-    );
-    final results = (await tester.runAsync(() => assets.loadResults(vegas)))!;
-    await _showTimeline(tester, SingleEventRepository(vegas, results: results));
+  testWidgetsAtBundleSnapshot(
+    'Vegas sessions are newest first with only the race expanded',
+    (tester) async {
+      final assets = AssetCalendarRepository();
+      final calendar = (await tester.runAsync(assets.load))!;
+      final vegas = calendar.events.firstWhere(
+        (event) =>
+            event.seriesId == 'f1' &&
+            event.season == 2026 &&
+            event.name == 'Las Vegas Grand Prix',
+      );
+      final results = (await tester.runAsync(() => assets.loadResults(vegas)))!;
+      await _showTimeline(
+        tester,
+        SingleEventRepository(vegas, results: results),
+      );
 
-    expect(_timelineKinds(vegas), ['R', 'Q', 'FP3', 'FP2', 'FP1']);
-    _expectExpandedResults(vegas, results, 'R');
-    expect(
-      find.text(AppStrings(AppLanguage.english).noTimedLaps),
-      findsNothing,
-    );
-    final firstHeader = _sessionTile(vegas, 'R');
-    final noticeHeader = _sessionTile(vegas, 'FP1');
-    expect(
-      tester.getTopLeft(firstHeader).dy,
-      lessThan(tester.getTopLeft(noticeHeader).dy),
-    );
-    await _tapSession(tester, vegas, 'FP1');
-    expect(
-      find.text(AppStrings(AppLanguage.english).noTimedLaps),
-      findsOneWidget,
-    );
-  });
+      expect(_timelineKinds(vegas), ['R', 'Q', 'FP3', 'FP2', 'FP1']);
+      _expectExpandedResults(vegas, results, 'R');
+      expect(
+        find.text(AppStrings(AppLanguage.english).noTimedLaps),
+        findsNothing,
+      );
+      final firstHeader = _sessionTile(vegas, 'R');
+      final noticeHeader = _sessionTile(vegas, 'FP1');
+      expect(
+        tester.getTopLeft(firstHeader).dy,
+        lessThan(tester.getTopLeft(noticeHeader).dy),
+      );
+      await _tapSession(tester, vegas, 'FP1');
+      expect(
+        find.text(AppStrings(AppLanguage.english).noTimedLaps),
+        findsOneWidget,
+      );
+    },
+  );
 
   for (final (series, kinds, race) in [
     ('f1', ['FP1', 'SPRINT', 'Q', 'R'], 'R'),
     ('gtwc-asia', ['FP1', 'R1', 'Q2', 'R2'], 'R2'),
   ]) {
-    testWidgets(
+    testWidgetsAtBundleSnapshot(
       '$series opens only its newest race and resets when changing events',
       (tester) async {
         final first = _timelineEvent(series, kinds, 'first');
@@ -414,47 +421,48 @@ void main() {
     );
   }
 
-  testWidgets('a newly received race opens while the older race collapses', (
-    tester,
-  ) async {
-    final event = _timelineEvent('gtwc-europe', [
-      'FP1',
-      'R1',
-      'Q2',
-      'R2',
-    ], 'live');
-    final all = _timelineResults(event);
-    final repository = _TimelineRepository(
-      [event],
-      {
-        event.id: EventResults(
-          eventId: event.id,
-          sessions: all.sessions
-              .where((session) => session.type != 'R2')
-              .toList(),
-        ),
-      },
-    );
-    await _showTimeline(tester, repository);
-    _expectExpandedResults(event, repository.results[event.id]!, 'R1');
-    expect(_timelineKinds(event), ['R2', 'Q2', 'R1', 'FP1']);
+  testWidgetsAtBundleSnapshot(
+    'a newly received race opens while the older race collapses',
+    (tester) async {
+      final event = _timelineEvent('gtwc-europe', [
+        'FP1',
+        'R1',
+        'Q2',
+        'R2',
+      ], 'live');
+      final all = _timelineResults(event);
+      final repository = _TimelineRepository(
+        [event],
+        {
+          event.id: EventResults(
+            eventId: event.id,
+            sessions: all.sessions
+                .where((session) => session.type != 'R2')
+                .toList(),
+          ),
+        },
+      );
+      await _showTimeline(tester, repository);
+      _expectExpandedResults(event, repository.results[event.id]!, 'R1');
+      expect(_timelineKinds(event), ['R2', 'Q2', 'R1', 'FP1']);
 
-    repository.results[event.id] = all;
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(MotorsportCalendarApp)),
-    );
-    container.invalidate(eventResultsProvider(event));
-    await tester.pumpAndSettle();
+      repository.results[event.id] = all;
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MotorsportCalendarApp)),
+      );
+      container.invalidate(eventResultsProvider(event));
+      await tester.pumpAndSettle();
 
-    _expectExpandedResults(event, all, 'R2');
-    expect(
-      find.text(AppStrings(AppLanguage.english).awaitingResults),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      _expectExpandedResults(event, all, 'R2');
+      expect(
+        find.text(AppStrings(AppLanguage.english).awaitingResults),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets(
+  testWidgetsAtBundleSnapshot(
     'download errors show retry instructions instead of an asset path',
     (tester) async {
       final event = newEvent('gtwc-asia');
@@ -560,7 +568,7 @@ Future<void> _showTimeline(
 }
 
 RaceEvent _timelineEvent(String series, List<String> kinds, String id) {
-  final start = DateTime.now().toUtc().subtract(const Duration(days: 3));
+  final start = clock.now().toUtc().subtract(const Duration(days: 3));
   return RaceEvent(
     id: id,
     seriesId: series,
@@ -618,7 +626,7 @@ class _TimelineRepository implements CalendarRepository {
   @override
   Future<CalendarData> load() async => CalendarData(
     schemaVersion: 1,
-    updatedAt: DateTime.now().toUtc(),
+    updatedAt: clock.now().toUtc(),
     events: events,
   );
 

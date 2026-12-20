@@ -6,8 +6,12 @@ import 'package:secar/features/calendar/data/calendar_repository.dart';
 import 'package:secar/features/calendar/presentation/calendar_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/bundle_snapshot.dart';
+
 void main() {
-  testWidgets('phone calendar visual regression', (tester) async {
+  testWidgetsAtBundleSnapshot('phone calendar visual regression', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -38,8 +39,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   final List<_NavigationSnapshot> _navigationHistory = [];
   bool _handlingBack = false;
   Timer? _sixHourRefresh;
-  DateTime _lastFullRefresh = DateTime.now();
-  DateTime _calendarAnchor = DateTime.now();
+  DateTime _lastFullRefresh = clock.now();
+  DateTime _calendarAnchor = clock.now();
   bool _calendarMonthView = true;
 
   @override
@@ -54,7 +55,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   void _scheduleSixHourRefresh() {
     _sixHourRefresh?.cancel();
     _sixHourRefresh = Timer(const Duration(hours: 6), () {
-      final now = DateTime.now();
+      final now = clock.now();
       if (now.difference(_lastFullRefresh) >= const Duration(hours: 6)) {
         _lastFullRefresh = now;
         _refreshAllProviders(ref);
@@ -95,7 +96,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   /// Switches every page to [season]; the calendar jumps into it.
   void _selectSeason(int season, List<RaceEvent> seasonEvents) {
     if (season == _season) return;
-    final now = DateTime.now();
+    final now = clock.now();
     final starts = seasonEvents.map((event) => event.startsAt.toLocal());
     final ends = seasonEvents.map((event) => event.endsAt.toLocal());
     final first = starts.isEmpty ? now : starts.reduce(_earlier);
@@ -154,9 +155,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
-        DateTime.now().difference(_lastFullRefresh) >=
-            const Duration(hours: 6)) {
-      _lastFullRefresh = DateTime.now();
+        clock.now().difference(_lastFullRefresh) >= const Duration(hours: 6)) {
+      _lastFullRefresh = clock.now();
       _refreshAllProviders(ref);
     }
   }
@@ -237,7 +237,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen>
           for (final event in seasonSource) event.season,
         }.toList()..sort();
         final currentSeason = seasonSource.isEmpty
-            ? DateTime.now().year
+            ? clock.now().year
             : _currentSeason(seasonSource);
         final season = seasons.contains(_season) ? _season! : currentSeason;
         final seasonData = CalendarData(
@@ -807,7 +807,7 @@ class _ListPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final matching = data.events
         .where((event) => selectedSeries.contains(event.seriesId))
         .toList();
@@ -1031,7 +1031,7 @@ class _NextRaceHero extends StatelessWidget {
     final last = event.sessions.last;
     final seriesColor = _seriesColor(event.seriesId);
     final circuitAsset = circuitAssetFor(event.circuit.name);
-    final focus = _focusSession(event, DateTime.now().toUtc());
+    final focus = _focusSession(event, clock.now().toUtc());
     const shape = BeveledRectangleBorder(
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(6),
@@ -1315,7 +1315,7 @@ class _EventCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final seriesColor = _seriesColor(event.seriesId);
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final live = !completed && _focusSession(event, now)?.live == true;
     final raceDate = _sessionDisplayDate(race, settings);
     final firstDate = _sessionDisplayDate(event.sessions.first, settings);
@@ -1696,7 +1696,7 @@ class _CalendarGridPageState extends State<_CalendarGridPage> {
                       }
                       final day = plusDays(first, _month ? offset : index);
                       final events = _eventsOn(day);
-                      final today = DateTime.now();
+                      final today = clock.now();
                       final isToday =
                           day.year == today.year &&
                           day.month == today.month &&
@@ -1917,7 +1917,7 @@ class _ResultsPageState extends ConsumerState<_ResultsPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _lastResultPoll = DateTime.now().toUtc();
+      _lastResultPoll = clock.now().toUtc();
       ref.invalidate(eventResultsProvider(widget.selected));
     }
   }
@@ -1932,7 +1932,7 @@ class _ResultsPageState extends ConsumerState<_ResultsPage>
   void _scheduleResultRefresh(EventResults results) {
     _resultTimer?.cancel();
     if (_runningWidgetTest) return;
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final missing = widget.selected.sessions.where((session) {
       if (session.cancelled) return false;
       if (!_publishesResults(widget.selected.seriesId, session)) {
@@ -1966,8 +1966,8 @@ class _ResultsPageState extends ConsumerState<_ResultsPage>
       if (!mounted) return;
       // Fake clocks used by widget tests can fire timers without advancing
       // wall time. Production timers reach this instant normally.
-      if (DateTime.now().toUtc().isBefore(intendedPollAt)) return;
-      _lastResultPoll = DateTime.now().toUtc();
+      if (clock.now().toUtc().isBefore(intendedPollAt)) return;
+      _lastResultPoll = clock.now().toUtc();
       ref.invalidate(eventResultsProvider(widget.selected));
       ref.invalidate(
         standingsProvider((
@@ -2037,7 +2037,7 @@ class _ResultsPageState extends ConsumerState<_ResultsPage>
               onRetry: () => ref.invalidate(eventResultsProvider(selected)),
             ),
             data: (data) {
-              final now = DateTime.now().toUtc();
+              final now = clock.now().toUtc();
               final classifications = {
                 for (final session in data.sessions) session.type: session,
               };
@@ -2501,7 +2501,7 @@ class _StandingsPageState extends ConsumerState<_StandingsPage> {
               .first;
     final gt3 = gt3SeriesIds.contains(series);
     final season = widget.season;
-    final now = DateTime.now().toUtc();
+    final now = clock.now().toUtc();
     final seriesEvents = widget.events
         .where((event) => event.seriesId == series && !event.cancelled)
         .toList();
@@ -3644,7 +3644,7 @@ class _ErrorState extends StatelessWidget {
 }
 
 RaceEvent _nearestEvent(List<RaceEvent> events) {
-  final now = DateTime.now().toUtc();
+  final now = clock.now().toUtc();
   return _nextEvent(events, now) ??
       events.lastWhere((event) => !event.cancelled);
 }
@@ -3660,7 +3660,7 @@ DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
 DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
 int _daysUntil(DateTime startUtc) {
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final start = startUtc.toLocal();
   final day = DateTime(start.year, start.month, start.day);
@@ -3671,7 +3671,7 @@ int _daysUntil(DateTime startUtc) {
 enum _SeasonStatus { upcoming, live, finished }
 
 _SeasonStatus _seasonStatus(Iterable<RaceEvent> events) {
-  final now = DateTime.now().toUtc();
+  final now = clock.now().toUtc();
   final active = events.where((event) => !event.cancelled);
   if (active.isEmpty || active.every((event) => event.startsAt.isAfter(now))) {
     return _SeasonStatus.upcoming;
@@ -3820,7 +3820,7 @@ class _SeasonSelector extends StatelessWidget {
 /// The season a list of events is about: the next event's, otherwise the
 /// most recent one.
 int _currentSeason(List<RaceEvent> events) {
-  final next = _nextEvent(events, DateTime.now().toUtc());
+  final next = _nextEvent(events, clock.now().toUtc());
   if (next != null) return next.season;
   return events.map((event) => event.season).fold(0, (a, b) => a > b ? a : b);
 }
