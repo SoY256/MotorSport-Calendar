@@ -1,11 +1,15 @@
+import contextlib
+import io
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
-from unittest.mock import patch
-from urllib.error import HTTPError
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -111,6 +115,34 @@ IMSA_BACKUP_HTML = """
 </table>
 """
 
+IMSA_WIKIPEDIA_HTML = """
+<div class="mw-heading mw-heading2"><h2 id="Schedule">Schedule</h2></div>
+<p>The provisional schedule features 2 rounds.<sup class="reference">[1]</sup></p>
+<table class="wikitable" style="font-size: 90%;"><tbody>
+<tr><th><style>.mw-parser-output .tooltip-dotted{border-bottom:1px dotted}</style><span title="Round">Rnd.</span>
+  </th><th>Race</th><th>Length</th><th>Classes</th><th>Circuit</th><th>Location</th><th>Date</th></tr>
+<tr><th>NC</th><td>Roar Before the Rolex 24</td><td>Test</td><td>All</td>
+  <td>Daytona International Speedway</td><td>Daytona Beach, Florida</td><td>January 22–24</td></tr>
+<tr style="background:#ccffcc;"><th>1</th><td><a href="/wiki/24_Hours_of_Daytona">Rolex 24 at Daytona</a></td>
+  <td>24 hours</td><td rowspan="2">All</td>
+  <td><a href="/wiki/Daytona_International_Speedway">Daytona International Speedway</a></td>
+  <td>Daytona Beach, Florida</td><td>January 30/31<sup class="reference">[2]</sup></td></tr>
+<tr><th>2</th><td>StubHub Monterey SportsCar Championship</td><td>2 hours, 40 minutes</td>
+  <td><a href="/wiki/Laguna_Seca">WeatherTech Raceway Laguna Seca</a></td>
+  <td>Monterey, California</td><td>May 2</td></tr>
+</tbody></table>
+<div class="mw-heading mw-heading2"><h2 id="Results">Results</h2></div>
+<table class="wikitable"><tbody><tr><th>Rnd.</th><th>Circuit</th><th>Date</th></tr>
+<tr><th>1</th><td>Sebring International Raceway</td><td>March 20</td></tr></tbody></table>
+"""
+
+
+def wikipedia_json(html=IMSA_WIKIPEDIA_HTML, title="2027 IMSA SportsCar Championship"):
+    return json.dumps({"parse": {"title": title, "pageid": 1, "text": html}})
+
+
+IMSA_WIKIPEDIA_JSON = wikipedia_json()
+
 
 class ParserTests(unittest.TestCase):
     def test_wec_ignores_next_season_and_prologue_and_dedupes(self):
@@ -183,6 +215,68 @@ class ParserTests(unittest.TestCase):
             [("daytona international speedway", date(2027, 1, 31)),
              ("weathertech raceway laguna seca", date(2027, 5, 2))],
         )
+
+    def test_imsa_wikipedia_reads_only_championship_rounds_of_the_schedule_table(self):
+        events = check_schedules.parse_imsa_wikipedia(IMSA_WIKIPEDIA_JSON, 2027)
+        self.assertEqual(
+            [(event.name, event.key, event.date) for event in events],
+            [("Rolex 24 at Daytona", "daytona international speedway", date(2027, 1, 31)),
+             ("StubHub Monterey SportsCar Championship", "weathertech raceway laguna seca", date(2027, 5, 2))],
+        )
+
+    def test_wikipedia_race_day_is_the_last_day_of_the_weekend(self):
+        for text, expected in [("January 30/31", date(2027, 1, 31)), ("30–31 January", date(2027, 1, 31)),
+                               ("July 29 – August 1", date(2027, 8, 1)),
+                               ("29 July – 1 August 2027", date(2027, 8, 1)),
+                               ("Sept. 5", date(2027, 9, 5)), ("March 20", date(2027, 3, 20))]:
+            with self.subTest(text=text):
+                self.assertEqual(check_schedules.wiki_race_day(text, 2027), expected)
+        for text in ("TBA", "February 30"):
+            with self.subTest(text=text), self.assertRaises(check_schedules.ParseError):
+                check_schedules.wiki_race_day(text, 2027)
+
+    def test_imsa_wikipedia_rejects_missing_other_or_unreadable_articles(self):
+        cases = {
+            "did not return JSON": "<html>maintenance</html>",
+            "missingtitle": json.dumps({"error": {"code": "missingtitle"}}),
+            "expected the 2027": wikipedia_json(title="2026 IMSA SportsCar Championship"),
+            # The results table after the Schedule section is never used instead.
+            "no table with Circuit and Date": wikipedia_json(
+                IMSA_WIKIPEDIA_HTML.replace("<th>Circuit</th><th>Location", "<th>Venue name</th><th>Location")),
+            "unreadable Wikipedia race date": wikipedia_json(IMSA_WIKIPEDIA_HTML.replace("May 2", "TBA")),
+        }
+        for message, document in cases.items():
+            with self.subTest(message=message), self.assertRaisesRegex(check_schedules.ParseError, message):
+                check_schedules.parse_imsa_wikipedia(document, 2027)
+
+
+class SourceErrorTests(unittest.TestCase):
+    @staticmethod
+    def http(code):
+        return HTTPError("https://example.test", code, "status", None, None)
+
+    @staticmethod
+    def wrapped(cause):
+        error = RuntimeError("Failed to fetch https://example.test after 3 attempts")
+        error.__cause__ = cause
+        return error
+
+    def test_blocked_or_unreachable_sources_are_not_page_changes(self):
+        for error in (self.http(403), self.http(429), self.http(503), TimeoutError("timed out"),
+                      URLError(OSError(101, "Network is unreachable")), ConnectionResetError(),
+                      self.wrapped(self.http(403)), self.wrapped(URLError("timed out")),
+                      check_schedules.SourceUnavailable("challenge")):
+            with self.subTest(error=repr(error)):
+                self.assertTrue(check_schedules.unavailable(error))
+        for error in (self.http(404), self.http(410), check_schedules.ParseError("changed"),
+                      RuntimeError("unexpected"), self.wrapped(self.http(404)), None):
+            with self.subTest(error=repr(error)):
+                self.assertFalse(check_schedules.unavailable(error))
+
+    def test_bot_protection_page_is_unavailable_not_a_schedule(self):
+        with patch.object(check_schedules, "read", return_value=b"<html><title>Just a moment...</title></html>"):
+            with self.assertRaises(check_schedules.SourceUnavailable):
+                check_schedules.fetch_page("https://www.imsa.com/2027/schedule")
 
 
 class CompareTests(unittest.TestCase):
@@ -285,9 +379,11 @@ class RunChecksTests(unittest.TestCase):
                 report = self.imsa_check(root, fetch)
             fetch.assert_called_once_with("https://www.imsa.com/2027/schedule")
         self.assertIn("imsa 2026: season complete, nothing to check", report.notes)
-        self.assertEqual(report.exit_code, 2)
-        self.assertIn("IMSA WeatherTech 2027", report.failures)
-        self.assertIn("add data/imsa/2027/calendar.json", report.failures["IMSA WeatherTech 2027"])
+        # A missing next-season calendar needs data, not a red run every day.
+        self.assertEqual(report.exit_code, 0)
+        self.assertEqual(report.failures, {})
+        self.assertIn("add data/imsa/2027/calendar.json", report.notices[0])
+        self.assertTrue(report.needs_attention)
 
     def test_imsa_canonical_page_is_compared_when_the_old_route_is_forbidden(self):
         html = (
@@ -327,13 +423,14 @@ class RunChecksTests(unittest.TestCase):
             self.write_calendar(root, "imsa", 2027, "2027-01-30")
             report = self.imsa_check(root, fetch)
             self.assertEqual(report.exit_code, 0, report.render())
-            self.assertIn("compared IMSA competitor weekend dates", report.render())
+            self.assertIn("compared IMSA competitor page race dates", report.render())
+            self.assertEqual(report.notices, [])
             self.write_calendar(root, "imsa", 2027, "2027-01-23")
             report = self.imsa_check(root, fetch)
             self.assertEqual(report.exit_code, 1, report.render())
             self.assertIn("official 2027-01-31", report.render())
 
-    def test_all_sources_returning_403_remain_unverified(self):
+    def test_sources_blocking_github_leave_the_calendar_unverified_not_failed(self):
         def fetch(url):
             raise HTTPError(url, 403, "Forbidden", None, None)
 
@@ -341,14 +438,40 @@ class RunChecksTests(unittest.TestCase):
             root = Path(directory)
             self.write_calendar(root, "imsa", 2027, "2027-01-30")
             report = self.imsa_check(root, fetch)
-        self.assertEqual(report.exit_code, 2)
+        self.assertEqual(report.exit_code, 0, report.render())
         self.assertNotIn("IMSA WeatherTech 2027", report.differences)
-        self.assertIn("2027/schedule: HTTP Error 403", report.render())
-        self.assertIn("event-information/: HTTP Error 403", report.render())
-        self.assertIn("racingcalendar.net/championship/imsa-sportscar-championship/2027: HTTP Error 403",
-                      report.render())
+        detail = report.unverified["IMSA WeatherTech 2027"]
+        for attempt in ("2027/schedule: HTTP Error 403", "event-information/: HTTP Error 403",
+                        "page=2027_IMSA_SportsCar_Championship: HTTP Error 403",
+                        "imsa-sportscar-championship/2027: HTTP Error 403"):
+            self.assertIn(attempt, detail)
+        self.assertFalse(report.needs_attention)
 
-    def test_both_official_pages_blocked_uses_only_an_explicit_unofficial_comparison(self):
+    def test_wikipedia_verifies_imsa_when_the_official_pages_block_github(self):
+        requested = []
+
+        def fetch(url):
+            requested.append(url)
+            if url.startswith("https://en.wikipedia.org/w/api.php?"):
+                return IMSA_WIKIPEDIA_JSON
+            raise HTTPError(url, 403, "Forbidden", None, None)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_calendar(root, "imsa", 2027, "2027-01-30", include_laguna=True)
+            report = self.imsa_check(root, fetch)
+            self.assertEqual(report.exit_code, 0, report.render())
+            self.assertEqual(report.differences["IMSA WeatherTech 2027"], [])
+            self.assertIn("Compared Wikipedia race dates", report.unofficial["IMSA WeatherTech 2027"])
+            self.assertNotIn("Matching the official schedule", report.render())
+            self.assertFalse(any("racingcalendar.net" in url for url in requested))
+
+            self.write_calendar(root, "imsa", 2027, "2027-01-23", include_laguna=True)
+            report = self.imsa_check(root, fetch)
+            self.assertEqual(report.exit_code, 1, report.render())
+            self.assertIn("Wikipedia 2027-01-31", report.render())
+
+    def test_racingcalendar_is_the_last_unofficial_backup(self):
         def fetch(url):
             if url == "https://racingcalendar.net/championship/imsa-sportscar-championship/2027":
                 return IMSA_BACKUP_HTML
@@ -371,7 +494,7 @@ class RunChecksTests(unittest.TestCase):
             self.assertIn("RacingCalendar.net 2027-01-31", report.render())
             self.assertNotIn("official 2027-01-31", report.render())
 
-    def test_invalid_unofficial_page_does_not_hide_the_official_failures(self):
+    def test_invalid_backups_leave_a_blocked_calendar_unverified(self):
         def fetch(url):
             if "racingcalendar.net" in url:
                 return IMSA_BACKUP_HTML.replace("2027", "2026")
@@ -381,19 +504,45 @@ class RunChecksTests(unittest.TestCase):
             root = Path(directory)
             self.write_calendar(root, "imsa", 2027, "2027-01-30")
             report = self.imsa_check(root, fetch)
-        self.assertEqual(report.exit_code, 2)
-        self.assertIn("expected IMSA 2027", report.render())
+        self.assertEqual(report.exit_code, 0, report.render())
+        self.assertIn("expected IMSA 2027", report.unverified["IMSA WeatherTech 2027"])
         self.assertNotIn("Matching the official schedule", report.render())
 
-    def test_unreachable_upcoming_schedule_is_still_an_error(self):
+    def test_changed_official_page_with_a_working_backup_is_a_notice(self):
+        def fetch(url):
+            if url == "https://www.imsa.com/2027/schedule":
+                return "<title>2027 Schedule</title><p>Redesigned page</p>"
+            if "/competitors/" in url:
+                return IMSA_COMPETITORS_HTML
+            raise HTTPError(url, 403, "Forbidden", None, None)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_calendar(root, "imsa", 2027, "2027-01-30")
+            report = self.imsa_check(root, fetch)
+        self.assertEqual(report.exit_code, 0, report.render())
+        self.assertEqual(report.differences["IMSA WeatherTech 2027"], [])
+        self.assertIn("the official page could not be parsed", report.notices[0])
+        self.assertTrue(report.needs_attention)
+
+    def test_missing_official_page_fails_but_an_unreachable_one_only_warns(self):
+        def missing(url):
+            raise HTTPError(url, 404, "Not Found", None, None)
+
+        def offline(url):
+            raise RuntimeError(f"Failed to fetch {url}") from URLError(OSError(101, "Network is unreachable"))
+
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_calendar(root, "imsa", 2027, "2027-01-31")
-            with patch("check_schedules.fetch_page", side_effect=RuntimeError("HTTP Error 404")) as fetch:
-                report = self.imsa_check(root, fetch)
-        self.assertEqual(report.exit_code, 2)
-        self.assertIn("HTTP Error 404", report.failures["IMSA WeatherTech 2027"])
-        self.assertNotIn("IMSA WeatherTech 2027", report.differences)
+            moved = self.imsa_check(root, missing)
+            down = self.imsa_check(root, offline)
+        self.assertEqual(moved.exit_code, 2)
+        self.assertIn("HTTP Error 404", moved.failures["IMSA WeatherTech 2027"])
+        self.assertNotIn("IMSA WeatherTech 2027", moved.differences)
+        self.assertEqual(down.exit_code, 0)
+        self.assertEqual(down.failures, {})
+        self.assertIn("Failed to fetch https://www.imsa.com/2027/schedule", down.unverified["IMSA WeatherTech 2027"])
 
     def test_empty_calendar_is_not_treated_as_a_finished_season(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -418,13 +567,30 @@ class RunChecksTests(unittest.TestCase):
     def test_parse_failures_are_not_reported_as_no_changes(self):
         def fetch(url):
             if "fiawec" in url:
-                raise RuntimeError("network down")
+                raise RuntimeError("unexpected importer error")
             return "<html>maintenance</html>"
 
-        report = check_schedules.run_checks(ROOT / "data", date(2026, 10, 16), fetch)
-        self.assertEqual(report.exit_code, 2)
-        self.assertIn("FIA WEC 2026", report.failures)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for series in check_schedules.SOURCES:
+                self.write_calendar(root, series, 2026, "2026-11-28")
+            report = check_schedules.run_checks(root, date(2026, 10, 16), fetch)
+        self.assertEqual(report.exit_code, 2, report.render())
+        self.assertIn("unexpected importer error", report.failures["FIA WEC 2026"])
         self.assertIn("no events found", report.failures["FIA Formula 2 2026"])
+        self.assertIn("IMSA WeatherTech 2026", report.failures)
+        self.assertEqual(report.differences, {})
+        self.assertEqual(report.unverified, {})
+
+    def test_unchecked_series_with_upcoming_events_is_only_noted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_calendar(root, "indycar", 2027, "2027-03-07")
+            with patch.object(check_schedules, "SOURCES", {}):
+                report = check_schedules.run_checks(root, date(2026, 12, 20), Mock())
+        self.assertEqual(report.exit_code, 0)
+        self.assertFalse(report.needs_attention)
+        self.assertIn("indycar 2027: not compared automatically (no official schedule parser)", report.notes)
 
     def test_differences_take_exit_code_one(self):
         report = check_schedules.Report({"X": ["changed"]}, {"Y": "down"}, [])
@@ -432,45 +598,146 @@ class RunChecksTests(unittest.TestCase):
         self.assertIn("- changed", report.render())
 
 
+class UnverifiedTrackingTests(unittest.TestCase):
+    label = "IMSA WeatherTech 2027"
+
+    def report(self):
+        return check_schedules.Report({}, {}, [], unverified={self.label: "HTTP Error 403"})
+
+    def test_unverified_calendar_fails_only_after_two_weeks_in_a_row(self):
+        first = self.report()
+        first.track_unverified({}, date(2026, 12, 20))
+        self.assertEqual(first.exit_code, 0)
+        stored = check_schedules.issue_state({"body": check_schedules.issue_body(first)})
+        self.assertEqual(stored, {self.label: "2026-12-20"})
+
+        later = self.report()
+        later.track_unverified(stored, date(2027, 1, 2))
+        self.assertEqual(later.exit_code, 0)
+        self.assertIn("(since 2026-12-20)", later.render())
+
+        stale = self.report()
+        stale.track_unverified(stored, date(2027, 1, 3))
+        self.assertEqual(stale.exit_code, 2)
+        self.assertIn("not verified since 2026-12-20", stale.failures[self.label])
+        self.assertEqual(stale.unverified, {})
+        self.assertEqual(stale.unverified_since, {self.label: "2026-12-20"})
+
+    def test_missing_or_damaged_state_starts_counting_today(self):
+        for issue in (None, {"body": "old body"}, {"body": "<!-- schedule-check-state: {broken} -->"},
+                      {"body": '<!-- schedule-check-state: {"unverifiedSince": {"IMSA WeatherTech 2027": "soon"}} -->'}):
+            with self.subTest(issue=issue):
+                report = self.report()
+                report.track_unverified(check_schedules.issue_state(issue), date(2026, 12, 20))
+                self.assertEqual(report.unverified_since, {self.label: "2026-12-20"})
+                self.assertEqual(report.exit_code, 0)
+
+
 class GitHubIssueTests(unittest.TestCase):
-    def _sync(self, report, issues):
+    @staticmethod
+    def issue(body, state="OPEN"):
+        return {"number": 7, "title": "Official schedule changed", "body": body, "state": state}
+
+    def _sync(self, report, issue=None):
         calls = []
 
         def gh(*args):
             calls.append(args)
-            return json.dumps(issues) if args[:2] == ("issue", "list") else ""
+            return ""
 
         with patch.object(check_schedules, "gh", side_effect=gh):
-            check_schedules.sync_github_issue(report)
-        return calls[1:]
+            check_schedules.sync_github_issue(report, issue)
+        return calls
 
     def test_creates_issue_for_differences(self):
-        calls = self._sync(check_schedules.Report({"X": ["changed"]}, {}, []), [])
+        calls = self._sync(check_schedules.Report({"X": ["changed"]}, {}, []))
         self.assertEqual(calls[0][:4], ("issue", "create", "--title", "Official schedule changed"))
 
     def test_unchanged_body_is_not_edited(self):
         report = check_schedules.Report({"X": ["changed"]}, {}, [])
-        body = self._sync(report, [])[0][5]
-        calls = self._sync(report, [{"number": 7, "title": "Official schedule changed", "body": body}])
-        self.assertEqual(calls, [])
+        body = self._sync(report)[0][5]
+        self.assertEqual(self._sync(report, self.issue(body)), [])
 
     def test_changed_body_is_edited(self):
         report = check_schedules.Report({"X": ["changed"]}, {}, [])
-        calls = self._sync(report, [{"number": 7, "title": "Official schedule changed", "body": "old"}])
-        self.assertEqual(calls[0][:3], ("issue", "edit", "7"))
+        calls = self._sync(report, self.issue("old"))
+        self.assertEqual([call[:3] for call in calls], [("issue", "edit", "7")])
+
+    def test_alert_reopens_the_closed_issue(self):
+        report = check_schedules.Report({}, {}, [], notices=["FIA Formula 2 2027: add data"])
+        calls = self._sync(report, self.issue("old", state="CLOSED"))
+        self.assertEqual([call[:3] for call in calls], [("issue", "edit", "7"), ("issue", "reopen", "7")])
 
     def test_matching_schedule_closes_open_issue(self):
-        report = check_schedules.Report({"X": []}, {}, [])
-        calls = self._sync(report, [{"number": 7, "title": "Official schedule changed", "body": "old"}])
-        self.assertEqual(calls[0][:3], ("issue", "close", "7"))
+        report = check_schedules.Report({"X": []}, {}, ["indycar 2027: not compared automatically"])
+        calls = self._sync(report, self.issue("old"))
+        self.assertEqual([call[:3] for call in calls], [("issue", "edit", "7"), ("issue", "close", "7")])
 
-    def test_matching_unofficial_calendar_updates_issue_without_closing_it(self):
+    def test_matching_unofficial_comparison_alone_closes_the_issue(self):
         report = check_schedules.Report({"IMSA 2027": []}, {}, [],
                                         unofficial={"IMSA 2027": "Both official URLs returned HTTP 403"})
-        calls = self._sync(report, [{"number": 7, "title": "Official schedule changed", "body": "old"}])
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0][:3], ("issue", "edit", "7"))
+        calls = self._sync(report, self.issue("old"))
+        self.assertEqual([call[:3] for call in calls], [("issue", "edit", "7"), ("issue", "close", "7")])
         self.assertIn("Unofficial comparison", calls[0][-1])
+
+    def test_unverified_state_is_kept_in_the_closed_issue_without_reopening_it(self):
+        report = check_schedules.Report({}, {}, [], unverified={"IMSA 2027": "HTTP Error 403"})
+        report.track_unverified({}, date(2026, 12, 20))
+        calls = self._sync(report, self.issue("old", state="CLOSED"))
+        self.assertEqual([call[:3] for call in calls], [("issue", "edit", "7")])
+        self.assertIn('{"unverifiedSince": {"IMSA 2027": "2026-12-20"}}', calls[0][-1])
+        self.assertEqual(self._sync(report), [])
+
+    def test_issue_body_cannot_mention_users_or_override_the_state(self):
+        report = check_schedules.Report(
+            {"X": ['@octocat moved <!-- schedule-check-state: {"unverifiedSince": {"X": "2000-01-01"}} -->']},
+            {}, [])
+        body = check_schedules.issue_body(report)
+        self.assertNotIn("@octocat", body)
+        self.assertEqual(check_schedules.issue_state({"body": body}), {})
+
+    def test_find_issue_prefers_the_open_issue_then_the_newest(self):
+        issues = [self.issue("a", "CLOSED") | {"number": 9}, self.issue("b") | {"number": 3},
+                  {"number": 12, "title": "Other", "state": "OPEN"}]
+        with patch.object(check_schedules, "gh", return_value=json.dumps(issues)):
+            self.assertEqual(check_schedules.find_issue()["number"], 3)
+        with patch.object(check_schedules, "gh", return_value=json.dumps(issues[:1] + issues[2:])):
+            self.assertEqual(check_schedules.find_issue()["number"], 9)
+
+    def run_main(self, report, gh):
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary.md"
+            environment = {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(summary)}
+            with patch.dict(os.environ, environment), \
+                    patch.object(check_schedules, "run_checks", return_value=report), \
+                    patch.object(check_schedules, "gh", side_effect=gh), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                code = check_schedules.main(["--github-issue", "--today", "2026-12-20"])
+            return code, output.getvalue(), summary.read_text(encoding="utf-8")
+
+    def test_tracking_issue_errors_never_change_the_result(self):
+        failure = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502: Bad Gateway")
+        code, output, summary = self.run_main(check_schedules.Report({"X": []}, {}, []), failure)
+        self.assertEqual(code, 0)
+        self.assertIn("::warning title=Tracking issue not read::", output)
+        self.assertIn("HTTP 502", output)
+        self.assertIn("### Matching the official schedule", summary)
+
+        def create_fails(*args):
+            if args[:2] == ("issue", "list"):
+                return "[]"
+            raise failure
+
+        code, output, _ = self.run_main(check_schedules.Report({"X": ["moved"]}, {}, []), create_fails)
+        self.assertEqual(code, 1)
+        self.assertIn("::error title=X schedule changed::moved", output)
+        self.assertIn("::warning title=Tracking issue not updated::", output)
+
+    def test_annotations_escape_workflow_command_characters(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            check_schedules.annotate("warning", "IMSA: 2027, Wikipedia", "line 1\nline 2 100%")
+        self.assertEqual(output.getvalue(),
+                         "::warning title=IMSA%3A 2027%2C Wikipedia::line 1%0Aline 2 100%25\n")
 
 
 if __name__ == "__main__":

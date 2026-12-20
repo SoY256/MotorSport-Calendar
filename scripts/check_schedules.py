@@ -6,14 +6,21 @@ and add rounds mid-season (WEC replaced Qatar/Bahrain with Barcelona/Monza in
 2026), so this script is run once per day to flag any upcoming difference
 between ``data/<series>/<season>/calendar.json`` and the official schedule.
 
-Exit codes: 0 no differences (an unofficial backup comparison is explicitly
-noted), 1 differences found, 2 a source could not be checked.
+Each season is compared with the first source that can be read and parsed:
+the official page, then (IMSA only) the backups in ``BACKUPS``.  A source that
+is unreachable or blocks the network the check runs from only leaves the
+season unverified (a warning); that becomes a failure after
+``STALE_AFTER_DAYS`` days in a row.
+
+Exit codes: 0 no differences, 1 differences found, 2 an official page needs a
+code fix (it changed) or a calendar stayed unverified for too long.
 """
 
 from __future__ import annotations
 
 import argparse
 import html as html_lib
+import http.client
 import json
 import os
 import re
@@ -38,6 +45,18 @@ IMSA_COMPETITORS_URL = (
     "https://www.imsa.com/competitors/{season}-imsa-weathertech-sportscar-championship-event-information/"
 )
 IMSA_RACINGCALENDAR_URL = "https://racingcalendar.net/championship/imsa-sportscar-championship/{season}"
+IMSA_WIKIPEDIA_URL = (
+    "https://en.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&redirects=1"
+    "&prop=text&disableeditsection=1&page={season}_IMSA_SportsCar_Championship"
+)
+# Blocked (Cloudflare answers GitHub's runners with 403), rate limited or down.
+UNAVAILABLE_HTTP_STATUS = {401, 403, 408, 425, 429}
+# Bot-protection interstitials that some CDNs serve with HTTP 200.
+BOT_CHECK_TITLE = re.compile(
+    r"<title>\s*(?:Just a moment\.\.\.|Attention Required! \| Cloudflare|Access denied)\s*</title>", re.I
+)
+STALE_AFTER_DAYS = 14
+STATE_MARKER = re.compile(r"<!-- schedule-check-state: (\{.*\}) -->")
 PAIRING_WINDOW_DAYS = 10
 MONTHS = {name: number for number, name in enumerate(
     ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
@@ -55,6 +74,10 @@ COUNTRY_CODES = {
 
 class ParseError(RuntimeError):
     """The official page no longer looks like the markup the parser expects."""
+
+
+class SourceUnavailable(RuntimeError):
+    """The source answered with a bot-protection page instead of its content."""
 
 
 @dataclass(frozen=True)
@@ -290,12 +313,155 @@ def parse_imsa_racingcalendar(html: str, season: int) -> list[OfficialEvent]:
     return sorted(events.values(), key=lambda item: item.date)
 
 
+WIKI_COLUMNS = {
+    "round": {"rnd", "round", "rd"},
+    "race": {"race", "event", "racename"},
+    "circuit": {"circuit", "track", "venue"},
+    "date": {"date", "dates", "racedate"},
+}
+WIKI_MONTH = (r"January|February|March|April|May|June|July|August|September|October|November|December"
+              r"|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec")
+
+
+def wiki_cell_text(html: str) -> str:
+    """Visible cell text without footnote markers, styles or hidden sort keys."""
+    html = re.sub(r"<(sup|style|script)\b.*?</\1\s*>", " ", html, flags=re.S | re.I)
+    html = re.sub(r'<(\w+)\b[^>]*\bstyle="[^"]*display:\s*none[^"]*"[^>]*>.*?</\1\s*>', " ", html,
+                  flags=re.S | re.I)
+    return page_text(html)
+
+
+def wiki_span(attributes: str, name: str) -> int:
+    found = re.search(rf"""\b{name}\s*=\s*["']?(\d+)""", attributes, re.I)
+    return min(int(found.group(1)), 50) if found and int(found.group(1)) > 0 else 1
+
+
+def wiki_table_rows(table: str) -> list[tuple[bool, list[str]]]:
+    """(header row, cell texts) for every row, with row and column spans expanded."""
+    rows = []
+    carried: dict[int, tuple[str, int]] = {}
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr\s*>", table, re.S | re.I):
+        cells: list[str] = []
+        tags: list[str] = []
+        for found in [*re.finditer(r"<(t[hd])\b([^>]*)>(.*?)</\1\s*>", row, re.S | re.I), None]:
+            while len(cells) in carried:
+                text, remaining = carried.pop(len(cells))
+                if remaining > 1:
+                    carried[len(cells)] = (text, remaining - 1)
+                cells.append(text)
+            if found is None:
+                break
+            tag, attributes, inner = found.groups()
+            tags.append(tag.lower())
+            text = wiki_cell_text(inner)
+            rowspan = wiki_span(attributes, "rowspan")
+            for _ in range(wiki_span(attributes, "colspan")):
+                if rowspan > 1:
+                    carried[len(cells)] = (text, rowspan - 1)
+                cells.append(text)
+        if cells:
+            rows.append((bool(tags) and all(tag == "th" for tag in tags), cells))
+    return rows
+
+
+def wiki_race_day(text: str, season: int) -> date:
+    """Last day of a Wikipedia date cell: "January 30/31", "30–31 January",
+    "July 29 – August 1" or "29 July – 1 August"."""
+    tokens = [("month", month_number(month)) if month else ("day", int(day)) for month, day in
+              re.findall(rf"\b({WIKI_MONTH})\b|\b(\d{{1,2}})(?:st|nd|rd|th)?\b", text, re.I)]
+    if tokens and tokens[-1][0] == "month":
+        month: int | None = tokens[-1][1]
+        day = next((value for kind, value in reversed(tokens) if kind == "day"), None)
+    else:
+        day = tokens[-1][1] if tokens else None
+        month = next((value for kind, value in reversed(tokens) if kind == "month"), None)
+    if month is None or day is None:
+        raise ParseError(f"unreadable Wikipedia race date {text!r}")
+    try:
+        return date(season, month, day)
+    except ValueError as error:
+        raise ParseError(f"invalid Wikipedia race date {text!r}") from error
+
+
+def wiki_schedule_events(rows: list[tuple[bool, list[str]]], column: dict[str, int | None],
+                         season: int) -> list[OfficialEvent]:
+    def cell(cells: list[str], role: str) -> str:
+        index = column[role]
+        return cells[index] if index is not None and index < len(cells) else ""
+
+    events: dict[tuple[str, date], OfficialEvent] = {}
+    for header, cells in rows:
+        if header or (column["round"] is not None and not cell(cells, "round").isdigit()):
+            continue  # headings, non-championship rounds and notes
+        name = cell(cells, "race") or cell(cells, "circuit")
+        when = cell(cells, "date")
+        if re.search(r"\b(?:Roar|Test)\b", name, re.I) or re.search(r"cancel", f"{name} {when}", re.I):
+            continue
+        key = venue_key(cell(cells, "circuit"))
+        if not key:
+            raise ParseError(f"Wikipedia schedule row has no circuit: {name}")
+        day = wiki_race_day(when, season)
+        if (key, day) in events:
+            raise ParseError(f"duplicate Wikipedia schedule entry for {key} on {day}")
+        events[key, day] = OfficialEvent(name, key, day)
+    if not events:
+        raise ParseError("no races in the Wikipedia schedule table")
+    return sorted(events.values(), key=lambda item: item.date)
+
+
+def parse_imsa_wikipedia(document: str, season: int) -> list[OfficialEvent]:
+    """Race days from the Schedule table of the English Wikipedia season article
+    (MediaWiki parse API), keyed by circuit like the official schedule page."""
+    try:
+        payload = json.loads(document)
+    except ValueError as error:
+        raise ParseError("Wikipedia API did not return JSON") from error
+    article = payload.get("parse") if isinstance(payload, dict) else None
+    if not isinstance(article, dict):
+        error = payload.get("error") if isinstance(payload, dict) else None
+        code = error.get("code") if isinstance(error, dict) else None
+        raise ParseError(f"no Wikipedia article for IMSA {season} ({code or 'unexpected response'})")
+    title = str(article.get("title", ""))
+    if not re.fullmatch(rf"{season} IMSA (?:WeatherTech )?SportsCar Championship", title):
+        raise ParseError(f"expected the {season} IMSA SportsCar Championship article, got {title!r}")
+    html = str(article.get("text", ""))
+    headings = list(re.finditer(r"<h2\b[^>]*>(.*?)</h2\s*>", html, re.S | re.I))
+    section = next((html[heading.end():headings[index + 1].start() if index + 1 < len(headings) else len(html)]
+                    for index, heading in enumerate(headings)
+                    if page_text(heading.group(1)).lower() in ("schedule", "calendar")), None)
+    if section is None:
+        raise ParseError("Wikipedia article has no Schedule section")
+    for table in re.findall(r"<table\b[^>]*\bwikitable\b[^>]*>(.*?)</table\s*>", section, re.S | re.I):
+        rows = wiki_table_rows(table)
+        header = next((cells for is_header, cells in rows if is_header), [])
+        names = [re.sub(r"[^a-z]", "", cell.lower()) for cell in header]
+        column = {role: next((index for index, name in enumerate(names) if name in options), None)
+                  for role, options in WIKI_COLUMNS.items()}
+        if column["circuit"] is not None and column["date"] is not None:
+            return wiki_schedule_events(rows, column, season)
+    raise ParseError("Wikipedia Schedule section has no table with Circuit and Date columns")
+
+
 def country_key(event: dict) -> str:
     return event["circuit"]["countryCode"]
 
 
 def circuit_key(event: dict) -> str:
     return venue_key(event["circuit"]["name"])
+
+
+def locality_key(event: dict) -> str:
+    return venue_key(event["circuit"].get("locality", ""))
+
+
+@dataclass(frozen=True)
+class Reference:
+    """A schedule our calendar can be compared with."""
+    name: str
+    url: str
+    parse: Callable[[str, int], list[OfficialEvent]]
+    key: Callable[[dict], str]
+    official: bool
 
 
 SOURCES = {
@@ -305,8 +471,18 @@ SOURCES = {
     "imsa": Source("imsa", "IMSA WeatherTech",
                    "https://www.imsa.com/{season}/schedule", parse_imsa, circuit_key),
 }
-# Curated calendars without a parseable official schedule page.  They are only
-# reported as unchecked while they still contain upcoming events.
+# Tried in order when the official schedule page cannot be read or parsed.
+# Unofficial backups are only compared with; they never change app data.
+BACKUPS = {
+    "imsa": (
+        Reference("IMSA competitor page", IMSA_COMPETITORS_URL, parse_imsa_competitors, locality_key,
+                  official=True),
+        Reference("Wikipedia", IMSA_WIKIPEDIA_URL, parse_imsa_wikipedia, circuit_key, official=False),
+        Reference("RacingCalendar.net", IMSA_RACINGCALENDAR_URL, parse_imsa_racingcalendar, circuit_key,
+                  official=False),
+    ),
+}
+# Curated calendars without a parseable official schedule page.
 UNCHECKED_SERIES = ("indycar", "indynxt")
 
 
@@ -385,7 +561,29 @@ def load_calendar(data_root: Path, series: str, season: int) -> list[dict]:
 
 
 def fetch_page(url: str) -> str:
-    return read(url, HEADERS, timeout=45).decode("utf-8", "replace")
+    page = read(url, HEADERS, timeout=30, attempts=3).decode("utf-8", "replace")
+    if BOT_CHECK_TITLE.search(page):
+        raise SourceUnavailable("bot-protection page instead of the schedule")
+    return page
+
+
+def unavailable(error: BaseException | None) -> bool:
+    """Whether a failed request means the source is unreachable or blocks this
+    network (worth retrying tomorrow) rather than that the page changed."""
+    for _ in range(10):
+        if error is None:
+            return False
+        if isinstance(error, HTTPError):
+            return error.code in UNAVAILABLE_HTTP_STATUS or error.code >= 500
+        if isinstance(error, (SourceUnavailable, OSError, http.client.HTTPException)):
+            return True
+        error = error.__cause__
+    return False
+
+
+def describe(url: str, error: BaseException) -> str:
+    text = str(error) or type(error).__name__
+    return text if url in text else f"{url}: {text}"
 
 
 @dataclass
@@ -394,12 +592,36 @@ class Report:
     failures: dict[str, str]
     notes: list[str]
     unofficial: dict[str, str] = field(default_factory=dict)
+    # Every source was unreachable or blocked; a failure only once stale.
+    unverified: dict[str, str] = field(default_factory=dict)
+    # Needs a human, but the calendars that were checked are correct.
+    notices: list[str] = field(default_factory=list)
+    unverified_since: dict[str, str] = field(default_factory=dict)
 
     @property
     def exit_code(self) -> int:
         if any(self.differences.values()):
             return 1
         return 2 if self.failures else 0
+
+    @property
+    def needs_attention(self) -> bool:
+        """Whether the tracking issue must be open. Unreachable sources and
+        matching unofficial comparisons are warnings on the run only."""
+        return bool(any(self.differences.values()) or self.failures or self.notices)
+
+    def track_unverified(self, previous: dict[str, str], today: date) -> None:
+        """Keep the first unverified day from the previous run and fail calendars
+        that stayed unverified for ``STALE_AFTER_DAYS`` days."""
+        for label, detail in list(self.unverified.items()):
+            try:
+                since = min(date.fromisoformat(previous[label]), today)
+            except (KeyError, TypeError, ValueError):
+                since = today
+            self.unverified_since[label] = since.isoformat()
+            if (today - since).days >= STALE_AFTER_DAYS:
+                del self.unverified[label]
+                self.failures[label] = f"not verified since {since.isoformat()}: {detail}"
 
     def render(self) -> str:
         lines = []
@@ -411,6 +633,11 @@ class Report:
         if self.failures:
             lines.append("### Could not be checked")
             lines.extend(f"- {label}: {error}" for label, error in self.failures.items())
+        if self.unverified:
+            lines.append("### Not verified (sources unreachable or blocked)")
+            for label, detail in self.unverified.items():
+                since = self.unverified_since.get(label)
+                lines.append(f"- {label}" + (f" (since {since})" if since else "") + f": {detail}")
         matched = [label for label, items in self.differences.items() if not items and label not in self.unofficial]
         if matched:
             lines.append("### Matching the official schedule")
@@ -418,8 +645,11 @@ class Report:
         if self.unofficial:
             lines.append("### Unofficial comparison (official sources unavailable)")
             for label, detail in self.unofficial.items():
-                outcome = "differences found" if self.differences[label] else "no differences"
+                outcome = "differences found" if self.differences.get(label) else "no differences"
                 lines.append(f"- {label}: {outcome}. {detail}")
+        if self.notices:
+            lines.append("### Needs attention")
+            lines.extend(f"- {notice}" for notice in self.notices)
         if self.notes:
             lines.append("### Notes")
             lines.extend(f"- {note}" for note in self.notes)
@@ -451,44 +681,45 @@ def seasons_to_check(data_root: Path, series: str, today: date) -> list[int]:
     return active
 
 
-def imsa_access_denied(error: Exception) -> bool:
-    cause = error if isinstance(error, HTTPError) else error.__cause__
-    return isinstance(cause, HTTPError) and cause.code == 403
-
-
-def check_imsa_unofficial(data_root: Path, label: str, season: int, today: date,
-                         fetch: Callable[[str], str], source: Source, report: Report) -> None:
-    url = IMSA_RACINGCALENDAR_URL.format(season=season)
-    try:
-        reference = parse_imsa_racingcalendar(fetch(url), season)
-    except (OSError, RuntimeError, ValueError) as error:
-        report.failures[label] += f"; {url}: {error}"
+def check_season(data_root: Path, source: Source, season: int, today: date,
+                 fetch: Callable[[str], str], report: Report) -> None:
+    """Compare one season with the first reference that can be read and parsed."""
+    label = f"{source.label} {season}"
+    primary = Reference("official schedule page", source.url, source.parse, source.key, official=True)
+    failed: list[str] = []
+    primary_error: Exception | None = None
+    for reference in (primary, *BACKUPS.get(source.series, ())):
+        url = reference.url.format(season=season)
+        try:
+            html = fetch(url)
+            shown = page_season(html) if reference is primary else None
+            if shown is not None and shown != season:
+                raise ParseError(f"official page shows {shown}, expected {season}")
+            published = reference.parse(html, season)
+            if not published:
+                raise ParseError("no events found on the page")
+            ours = calendar_events(load_calendar(data_root, source.series, season), reference.key)
+        except Exception as error:  # noqa: BLE001 - every failure must be reported, never "no changes"
+            failed.append(describe(url, error))
+            if reference is primary:
+                primary_error = error
+            continue
+        report.differences[label] = compare(ours, published, today, source.tolerance_days,
+                                            reference="official" if reference.official else reference.name)
+        if reference is not primary:
+            used = f"compared {reference.name} race dates at {url} ({len(published)} found)"
+            if reference.official:
+                report.notes.append(f"{label}: {used}. Failed: {'; '.join(failed)}")
+            else:
+                report.unofficial[label] = f"{used[:1].upper()}{used[1:]}. Failed: {'; '.join(failed)}"
+            if not unavailable(primary_error):
+                report.notices.append(f"{label}: the official page could not be parsed ({failed[0]}); "
+                                      "update its parser in scripts/check_schedules.py")
         return
-    ours = calendar_events(load_calendar(data_root, source.series, season), source.key)
-    report.differences[label] = compare(ours, reference, today, source.tolerance_days,
-                                        reference="RacingCalendar.net")
-    report.unofficial[label] = (
-        f"Compared {len(reference)} rounds at {url}. Official checks failed: {report.failures.pop(label)}"
-    )
-
-
-def check_imsa_competitors(data_root: Path, label: str, season: int, today: date,
-                           fetch: Callable[[str], str], source: Source, report: Report) -> None:
-    url = IMSA_COMPETITORS_URL.format(season=season)
-    try:
-        official = parse_imsa_competitors(fetch(url), season)
-    except (OSError, RuntimeError, ValueError) as error:
-        report.failures[label] += f"; {url}: {error}"
-        if imsa_access_denied(error):
-            check_imsa_unofficial(data_root, label, season, today, fetch, source, report)
-        return
-    ours = calendar_events(
-        load_calendar(data_root, source.series, season),
-        lambda event: venue_key(event["circuit"]["locality"]),
-    )
-    report.differences[label] = compare(ours, official, today, source.tolerance_days)
-    del report.failures[label]
-    report.notes.append(f"{label}: primary page returned HTTP 403; compared IMSA competitor weekend dates at {url}")
+    if unavailable(primary_error):
+        report.unverified[label] = "; ".join(failed)
+    else:
+        report.failures[label] = "; ".join(failed)
 
 
 def run_checks(data_root: Path, today: date, fetch: Callable[[str], str] = fetch_page) -> Report:
@@ -505,23 +736,7 @@ def run_checks(data_root: Path, today: date, fetch: Callable[[str], str] = fetch
         if not seasons:
             report.notes.append(f"{series} {latest}: season complete, nothing to check")
         for season in seasons:
-            label = f"{source.label} {season}"
-            url = source.url.format(season=season)
-            try:
-                html = fetch(url)
-                shown = page_season(html)
-                if shown is not None and shown != season:
-                    raise ParseError(f"official page shows {shown}, expected {season}")
-                ours = calendar_events(load_calendar(data_root, series, season), source.key)
-                official = source.parse(html, season)
-                if not official:
-                    raise ParseError("no events found on the official page")
-            except Exception as error:  # noqa: BLE001 - every failure must be reported, never "no changes"
-                report.failures[label] = f"{url}: {error}"
-                if series == "imsa" and imsa_access_denied(error):
-                    check_imsa_competitors(data_root, label, season, today, fetch, source, report)
-                continue
-            report.differences[label] = compare(ours, official, today, source.tolerance_days)
+            check_season(data_root, source, season, today, fetch, report)
         check_next_season(data_root, series, source, latest, fetch, report)
     for series in UNCHECKED_SERIES:
         season = latest_season(data_root, series)
@@ -531,7 +746,7 @@ def run_checks(data_root: Path, today: date, fetch: Callable[[str], str] = fetch
         if all(event.date < today - timedelta(days=1) for event in events):
             report.notes.append(f"{series} {season}: season complete, nothing to check")
         else:
-            report.failures[f"{series} {season}"] = "upcoming events but no official schedule parser"
+            report.notes.append(f"{series} {season}: not compared automatically (no official schedule parser)")
     return report
 
 
@@ -550,35 +765,115 @@ def check_next_season(data_root: Path, series: str, source: Source, latest: int,
     except Exception:  # noqa: BLE001 - not announced yet
         return
     if len(events) >= 3:
-        report.failures[f"{source.label} {upcoming}"] = (
-            f"the official {upcoming} calendar ({len(events)} events) is published at {url}; "
+        report.notices.append(
+            f"{source.label} {upcoming}: the official calendar ({len(events)} events) is published at {url}; "
             f"add data/{series}/{upcoming}/calendar.json"
         )
 
 
 def gh(*args: str) -> str:
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True, timeout=120).stdout
 
 
-def sync_github_issue(report: Report) -> None:
-    issues = json.loads(gh("issue", "list", "--state", "open", "--search", f"{ISSUE_TITLE} in:title",
-                           "--json", "number,title,body"))
-    existing = next((issue for issue in issues if issue.get("title") == ISSUE_TITLE), None)
-    if report.exit_code == 0 and not report.unofficial:
-        if existing:
-            gh("issue", "close", str(existing["number"]), "--comment",
-               "The daily check now matches the official schedules again.")
-            print(f"Closed issue #{existing['number']}")
-        return
-    body = ("The daily official schedule check (`scripts/check_schedules.py`) reported:\n\n"
-            f"{report.render()}\n")
+def find_issue() -> dict | None:
+    """The tracking issue: the open one, else the newest closed one (it keeps
+    the state while nothing needs attention)."""
+    issues = json.loads(gh("issue", "list", "--state", "all", "--limit", "500",
+                           "--json", "number,title,body,state"))
+    tracked = [issue for issue in issues if issue.get("title") == ISSUE_TITLE]
+    return max(tracked, key=lambda issue: (issue.get("state") == "OPEN", issue["number"]), default=None)
+
+
+def issue_state(issue: dict | None) -> dict[str, str]:
+    """First unverified day per calendar, as stored in the tracking issue."""
+    found = STATE_MARKER.findall((issue or {}).get("body") or "")
+    try:
+        since = json.loads(found[-1])["unverifiedSince"] if found else {}
+    except (KeyError, TypeError, ValueError):
+        return {}
+    return {str(label): str(day) for label, day in since.items()} if isinstance(since, dict) else {}
+
+
+def issue_body(report: Report) -> str:
+    state = json.dumps({"unverifiedSince": report.unverified_since}, sort_keys=True)
+    # Event names come from external pages; never let them mention users.
+    text = report.render().replace("@", "@\u2060")
+    return ("The daily official schedule check (`scripts/check_schedules.py`) reported:\n\n"
+            f"{text}\n\n<!-- schedule-check-state: {state} -->\n")
+
+
+def sync_github_issue(report: Report, existing: dict | None) -> None:
+    """Open (or reopen) the issue only when something needs attention; the
+    state of unverified calendars is kept even in the closed issue."""
+    body = issue_body(report)
     if existing is None:
-        print(gh("issue", "create", "--title", ISSUE_TITLE, "--body", body).strip())
-    elif existing.get("body", "").strip() != body.strip():
-        gh("issue", "edit", str(existing["number"]), "--body", body)
-        print(f"Updated issue #{existing['number']}")
-    else:
-        print(f"Issue #{existing['number']} is already up to date")
+        if report.needs_attention:
+            print(gh("issue", "create", "--title", ISSUE_TITLE, "--body", body).strip())
+        return
+    number = str(existing["number"])
+    is_open = existing.get("state", "OPEN") == "OPEN"
+    if (existing.get("body") or "").strip() != body.strip():
+        gh("issue", "edit", number, "--body", body)
+        print(f"Updated issue #{number}")
+    if report.needs_attention and not is_open:
+        gh("issue", "reopen", number)
+        print(f"Reopened issue #{number}")
+    elif not report.needs_attention and is_open:
+        gh("issue", "close", number, "--comment",
+           "Nothing needs attention any more; the latest report is in the issue description.")
+        print(f"Closed issue #{number}")
+
+
+def gh_error(error: Exception) -> str:
+    stderr = getattr(error, "stderr", None)
+    return f"{error} {stderr.strip()}" if isinstance(stderr, str) and stderr.strip() else str(error)
+
+
+def annotate(level: str, title: str, message: str) -> None:
+    """GitHub Actions workflow command shown on the run page."""
+    def escape(value: str) -> str:
+        return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+    print(f"::{level} title={escape(title).replace(':', '%3A').replace(',', '%2C')}::{escape(message)}")
+
+
+def annotate_report(report: Report) -> None:
+    for label, items in report.differences.items():
+        if items:
+            annotate("error", f"{label} schedule changed", "\n".join(items))
+    for label, error in report.failures.items():
+        annotate("error", f"{label} not checked", error)
+    for label, detail in report.unverified.items():
+        annotate("warning", f"{label} not verified today", detail)
+    for label, detail in report.unofficial.items():
+        annotate("warning", f"{label} compared with an unofficial source", detail)
+    for notice in report.notices:
+        annotate("warning", "Schedule check needs attention", notice)
+
+
+def write_step_summary(text: str) -> None:
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as summary:
+            summary.write(f"## Official schedule check\n\n{text}\n")
+    except OSError as error:
+        annotate("warning", "Step summary not written", str(error))
+
+
+def outcome(report: Report) -> str:
+    if report.exit_code == 1:
+        return "Differences found."
+    if report.exit_code == 2:
+        return "Some calendars could not be checked."
+    if report.notices:
+        return "No differences found; see 'Needs attention'."
+    if report.unverified:
+        return "No differences found, but some calendars could not be verified today (sources unreachable)."
+    if report.unofficial:
+        return "No differences found, but some calendars could only be compared with unofficial sources."
+    return "All checked calendars match the official schedules."
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -589,20 +884,30 @@ def main(argv: list[str] | None = None) -> int:
                         help="open/update/close the tracking issue when running in GitHub Actions")
     args = parser.parse_args(argv)
     report = run_checks(args.data_root, args.today)
-    print(report.render())
-    if report.exit_code == 0 and report.unofficial:
-        print("No differences found, but IMSA could only be compared against an unofficial source.")
-    else:
-        print({0: "All checked calendars match the official schedules.",
-               1: "Differences found.", 2: "Some sources could not be checked."}[report.exit_code])
-    if args.github_issue:
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            if report.unofficial:
-                print("::warning title=IMSA official sources unavailable::"
-                      "Used RacingCalendar.net for comparison only. See the tracking issue.")
-            sync_github_issue(report)
-        else:
-            print("--github-issue ignored outside GitHub Actions")
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    sync = args.github_issue and in_actions
+    if args.github_issue and not in_actions:
+        print("--github-issue ignored outside GitHub Actions")
+    issue = None
+    if sync:
+        try:
+            issue = find_issue()
+        except Exception as error:  # noqa: BLE001 - the tracking issue must never change the result
+            # Without the stored state the issue is left alone rather than reset.
+            sync = False
+            annotate("warning", "Tracking issue not read", gh_error(error))
+    report.track_unverified(issue_state(issue), args.today)
+    text = report.render()
+    print(text)
+    print(outcome(report))
+    if in_actions:
+        annotate_report(report)
+        write_step_summary(text)
+    if sync:
+        try:
+            sync_github_issue(report, issue)
+        except Exception as error:  # noqa: BLE001 - the tracking issue must never change the result
+            annotate("warning", "Tracking issue not updated", gh_error(error))
     return report.exit_code
 
 
