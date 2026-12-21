@@ -169,5 +169,35 @@ class PendingStandingsTests(unittest.TestCase):
         self.assertIn("wec/2026/standings", labels)
 
 
+class OpeningWeekendValidationTests(unittest.TestCase):
+    FP1_END = datetime(2027, 3, 5, 2, 30, tzinfo=timezone.utc)
+    RACE_END = datetime(2027, 3, 7, 6, 0, tzinfo=timezone.utc)
+
+    def opening_round(self, root: Path, race_classified: bool) -> None:
+        folder = root / "f1" / "2027"
+        write(folder / "calendar.json", {"schemaVersion": 1, "data": [{
+            "id": "f1-2027-1", "resultsPath": "events/01.json", "sessions": [
+                {"type": "FP1", "startTimeUtc": "2027-03-05T01:30:00Z", "durationMinutes": 60},
+                {"type": "R", "startTimeUtc": "2027-03-07T04:00:00Z", "durationMinutes": 120},
+            ],
+        }]})
+        sessions = [{"type": "FP1", "results": [{"position": 1}]}]
+        if race_classified:
+            sessions.append({"type": "R", "results": [{"position": 1, "points": 25}]})
+        write(folder / "events" / "01.json", {"data": {"eventId": "f1-2027-1", "sessions": sessions}})
+        for name in ("standings_drivers.json", "standings_teams.json"):
+            write(folder / name, {"schemaVersion": 1, "data": []})
+
+    def test_a_new_season_publishes_results_before_its_first_standings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.opening_round(root, race_classified=False)
+            update_all_data.validate_season(root, "f1", 2027, self.FP1_END + timedelta(days=4))
+            self.opening_round(root, race_classified=True)
+            update_all_data.validate_season(root, "f1", 2027, self.RACE_END + timedelta(hours=1))
+            with self.assertRaisesRegex(RuntimeError, "Empty f1/2027/standings_drivers.json"):
+                update_all_data.validate_season(root, "f1", 2027, self.RACE_END + timedelta(hours=49))
+
+
 if __name__ == "__main__":
     unittest.main()

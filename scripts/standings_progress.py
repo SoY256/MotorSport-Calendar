@@ -15,6 +15,9 @@ from pathlib import Path
 from seasons import parse_time
 
 RACE_TYPES = ("R", "SPRINT")
+# Official standings follow a season's first race within hours; an empty
+# table is only an importer failure once that race is older than this.
+STANDINGS_GRACE = timedelta(hours=48)
 # Written when a race classification is published before the standings that
 # include it. Sources without points in their race results (WEC, IMSA, GT)
 # cannot be compared with the standings, so this marker tells the watchers to
@@ -42,12 +45,8 @@ def is_race(session_type: str) -> bool:
     return session_type.startswith(RACE_TYPES)
 
 
-def results_points(season_dir: Path) -> tuple[float, datetime | None]:
-    """Points awarded in the season's race classifications and the end of the
-    latest classified race (series whose results carry points: F1, F2, F3,
-    INDYCAR, INDY NXT)."""
-    total = 0.0
-    latest: datetime | None = None
+def classified_race_ends(season_dir: Path):
+    """``(classification, scheduled end)`` of every classified race session."""
     calendar = json.loads((season_dir / "calendar.json").read_text(encoding="utf-8"))["data"]
     for event in calendar:
         try:
@@ -56,16 +55,38 @@ def results_points(season_dir: Path) -> tuple[float, datetime | None]:
             continue
         scheduled = {session["type"]: session for session in event.get("sessions", [])}
         for session in document.get("data", {}).get("sessions", []):
-            if not is_race(session["type"]) or not session.get("results"):
+            if not is_race(session.get("type", "")) or not session.get("results"):
                 continue
-            points = sum(float(row.get("points") or 0) for row in session["results"])
-            if not points:
-                continue
-            total += points
             plan = scheduled.get(session["type"], session)
-            end = parse_time(plan["startTimeUtc"]) + timedelta(minutes=int(plan.get("durationMinutes") or 120))
-            latest = end if latest is None or end > latest else latest
+            yield session, parse_time(plan["startTimeUtc"]) + timedelta(minutes=int(plan.get("durationMinutes") or 120))
+
+
+def results_points(season_dir: Path) -> tuple[float, datetime | None]:
+    """Points awarded in the season's race classifications and the end of the
+    latest classified race (series whose results carry points: F1, F2, F3,
+    INDYCAR, INDY NXT)."""
+    total = 0.0
+    latest: datetime | None = None
+    for session, end in classified_race_ends(season_dir):
+        points = sum(float(row.get("points") or 0) for row in session["results"])
+        if not points:
+            continue
+        total += points
+        latest = end if latest is None or end > latest else latest
     return round(total, 3), latest
+
+
+def first_race_end(season_dir: Path) -> datetime | None:
+    """End of the season's earliest race that has a classification."""
+    return min((end for _session, end in classified_race_ends(season_dir)), default=None)
+
+
+def standings_overdue(season_dir: Path, now: datetime) -> bool:
+    """Whether an empty standings table means a failed import: the season's
+    first race was classified more than ``STANDINGS_GRACE`` ago. Before that
+    (opening practice and qualifying, a season not started) it is expected."""
+    first_race = first_race_end(season_dir)
+    return first_race is not None and now - first_race > STANDINGS_GRACE
 
 
 def classified_races(season_dir: Path) -> set[str]:

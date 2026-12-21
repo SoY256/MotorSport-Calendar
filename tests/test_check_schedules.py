@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +144,43 @@ def wikipedia_json(html=IMSA_WIKIPEDIA_HTML, title="2027 IMSA SportsCar Champion
 IMSA_WIKIPEDIA_JSON = wikipedia_json()
 
 
+def indy_card(link, day, time, title, track, location, size="small"):
+    """An event card as rendered by indycar.com / indynxt.com."""
+    href = f' href="{link}"' if link else ""
+    return (
+        f'<div class="event-card event-card-{size} event-card-upcoming"><div class="event-card-background"></div>'
+        '<button class="event-card-expand-collapse-header-button"><div class="event-card-header-elements">'
+        f'<div class="event-card-header-date">{day}</div><div class="event-card-header-time">{time}</div>'
+        '</div></button><div class="event-card-container">'
+        f'<a{href} class="event-card-link"><h3 class="event-card-title">{title}</h3>'
+        f'<div class="event-card-track-name">{track}</div><div class="event-card-track-location">{location}</div>'
+        '</a></div></div>'
+    )
+
+
+def indy_page(season, cards, menu=()):
+    selected = ' aria-selected="true"'
+    options = "".join(
+        f'<a href="?year={year}" role="option"{selected if year == season else ""}>{year}</a>' for year in (2027, 2026))
+    return (f'<html><div class="megamenu">{"".join(menu)}</div><div class="custom-select-menu">{options}</div>'
+            f'<div data-tab-category="schedule" data-tab-value="upcoming">{"".join(cards)}</div></html>')
+
+
+INDY_MENU_CARD = indy_card("/Schedule/2027/St-Petersburg", "Mar 7", "12:00 PM ET",
+                           "Firestone Grand Prix of St. Petersburg", "Streets of St. Petersburg",
+                           "St. Petersburg, Florida")
+INDY_2027_HTML = indy_page(2027, [
+    indy_card("/Schedule/2027/St-Petersburg", "Mar 7", "12:00 PM ET", "Firestone Grand Prix of St. Petersburg",
+              "Streets of St. Petersburg", "St. Petersburg, Florida", size="large"),
+    INDY_MENU_CARD,
+    indy_card("/Schedule/2027/Phoenix", "Mar 13", "9:00 PM ET", "Wurth 250", "Phoenix Raceway", "Avondale, Arizona"),
+    indy_card("/Schedule/2027/Kansas", "May 8", "TBD", "Kansas Speedway", "Kansas Speedway", "Kansas City, Kansas"),
+    indy_card("https://www.indynxt.com/Schedule/2027/Barcelona", "Jul 18", "11:00 AM ET",
+              "Circuit de Barcelona-Catalunya", "Circuit de Barcelona-Catalunya", "Barcelona, Spain"),
+], menu=[indy_card("/Schedule/2026/Laguna-Seca", "Sep 6", "2:30 PM ET", "Grand Prix of Monterey",
+                   "WeatherTech Raceway Laguna Seca", "Monterey, California")])
+
+
 class ParserTests(unittest.TestCase):
     def test_wec_ignores_next_season_and_prologue_and_dedupes(self):
         events = check_schedules.parse_wec(WEC_HTML, 2026)
@@ -249,6 +286,35 @@ class ParserTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(check_schedules.ParseError, message):
                 check_schedules.parse_imsa_wikipedia(document, 2027)
 
+    def test_indy_schedule_reads_each_race_once_in_utc(self):
+        races = check_schedules.indy_races(INDY_2027_HTML, 2027)
+        self.assertEqual(
+            [(race.url, race.start.isoformat(), race.time_tbc, race.city, race.region) for race in races],
+            [("/Schedule/2027/St-Petersburg", "2027-03-07T17:00:00+00:00", False, "St. Petersburg", "Florida"),
+             # 9 PM Eastern standard time is the next day in UTC.
+             ("/Schedule/2027/Phoenix", "2027-03-14T02:00:00+00:00", False, "Avondale", "Arizona"),
+             # Unannounced time: noon Eastern daylight time.
+             ("/Schedule/2027/Kansas", "2027-05-08T16:00:00+00:00", True, "Kansas City", "Kansas"),
+             ("https://www.indynxt.com/Schedule/2027/Barcelona", "2027-07-18T15:00:00+00:00", False, "Barcelona",
+              "Spain")],
+        )
+        self.assertEqual(
+            [(event.key, event.date) for event in check_schedules.parse_indy(INDY_2027_HTML, 2027)],
+            [("st petersburg", date(2027, 3, 7)), ("avondale", date(2027, 3, 14)),
+             ("kansas city", date(2027, 5, 8)), ("barcelona", date(2027, 7, 18))],
+        )
+
+    def test_indy_schedule_rejects_another_season_and_unreadable_cards(self):
+        cases = {
+            "does not show the 2028 season": (INDY_2027_HTML, 2028),
+            "unexpected race time '9:00 PM CT'": (INDY_2027_HTML.replace("9:00 PM ET", "9:00 PM CT"), 2027),
+            "without date, track or location": (INDY_2027_HTML.replace("Avondale, Arizona", "Avondale"), 2027),
+            "no races on the 2027 schedule page": (indy_page(2027, []), 2027),
+        }
+        for message, (html, season) in cases.items():
+            with self.subTest(message=message), self.assertRaisesRegex(check_schedules.ParseError, message):
+                check_schedules.indy_races(html, season)
+
 
 class SourceErrorTests(unittest.TestCase):
     @staticmethod
@@ -349,8 +415,7 @@ class RunChecksTests(unittest.TestCase):
         path.write_text(json.dumps({"data": events}), encoding="utf-8")
 
     def imsa_check(self, root, fetch):
-        with patch.object(check_schedules, "SOURCES", {"imsa": check_schedules.SOURCES["imsa"]}), \
-                patch.object(check_schedules, "UNCHECKED_SERIES", ()):
+        with patch.object(check_schedules, "SOURCES", {"imsa": check_schedules.SOURCES["imsa"]}):
             return check_schedules.run_checks(root, date(2026, 11, 10), fetch)
 
     def test_all_series_check_only_unfinished_seasons(self):
@@ -384,6 +449,25 @@ class RunChecksTests(unittest.TestCase):
         self.assertEqual(report.failures, {})
         self.assertIn("add data/imsa/2027/calendar.json", report.notices[0])
         self.assertTrue(report.needs_attention)
+
+    def test_next_imsa_season_is_detected_from_a_backup_while_imsa_blocks_github(self):
+        petit = ('<tr><th>3</th><td>Motul Petit Le Mans</td><td>10 hours</td><td>All</td>'
+                 '<td>Michelin Raceway Road Atlanta</td><td>Braselton, Georgia</td><td>October 9</td></tr>')
+        wiki = wikipedia_json(IMSA_WIKIPEDIA_HTML.replace("</tbody></table>", petit + "</tbody></table>", 1))
+
+        def fetch(url):
+            if url.startswith("https://en.wikipedia.org/"):
+                return wiki
+            raise HTTPError(url, 403, "Forbidden", None, None)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_calendar(root, "imsa", 2026, "2026-10-03")
+            report = self.imsa_check(root, fetch)
+        self.assertEqual(report.exit_code, 0, report.render())
+        self.assertEqual(len(report.notices), 1, report.render())
+        self.assertIn("IMSA WeatherTech 2027: the calendar (per Wikipedia) (3 events)", report.notices[0])
+        self.assertIn("add data/imsa/2027/calendar.json", report.notices[0])
 
     def test_imsa_canonical_page_is_compared_when_the_old_route_is_forbidden(self):
         html = (
@@ -464,7 +548,7 @@ class RunChecksTests(unittest.TestCase):
             self.assertEqual(report.differences["IMSA WeatherTech 2027"], [])
             self.assertIn("Compared Wikipedia race dates", report.unofficial["IMSA WeatherTech 2027"])
             self.assertNotIn("Matching the official schedule", report.render())
-            self.assertFalse(any("racingcalendar.net" in url for url in requested))
+            self.assertNotIn("https://racingcalendar.net/championship/imsa-sportscar-championship/2027", requested)
 
             self.write_calendar(root, "imsa", 2027, "2027-01-23", include_laguna=True)
             report = self.imsa_check(root, fetch)
@@ -579,18 +663,45 @@ class RunChecksTests(unittest.TestCase):
         self.assertIn("unexpected importer error", report.failures["FIA WEC 2026"])
         self.assertIn("no events found", report.failures["FIA Formula 2 2026"])
         self.assertIn("IMSA WeatherTech 2026", report.failures)
+        self.assertIn("does not show the 2026 season", report.failures["INDYCAR 2026"])
         self.assertEqual(report.differences, {})
         self.assertEqual(report.unverified, {})
 
-    def test_unchecked_series_with_upcoming_events_is_only_noted(self):
+    def test_indycar_calendar_is_compared_with_the_official_schedule_by_city(self):
+        page = indy_page(2027, [
+            indy_card("/Schedule/2027/Phoenix", "Mar 13", "9:00 PM ET", "Wurth 250", "Phoenix Raceway",
+                      "Avondale, Arizona"),
+            indy_card("/Schedule/2027/Long-Beach", "Apr 18", "5:30 PM ET", "Acura Grand Prix of Long Beach",
+                      "Streets of Long Beach", "Long Beach, California"),
+        ])
+        requested = []
+
+        def fetch(url):
+            requested.append(url)
+            return page
+
+        def calendar(long_beach_day):
+            path = root / "indycar" / "2027" / "calendar.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"data": [
+                {"name": "Phoenix", "circuit": {"name": "Phoenix Raceway", "locality": "Avondale"},
+                 "sessions": [{"startTimeUtc": "2027-03-14T02:00:00Z"}]},
+                {"name": "Long Beach", "circuit": {"name": "Long Beach Street Circuit", "locality": "Long Beach"},
+                 "sessions": [{"startTimeUtc": f"2027-04-{long_beach_day}T21:30:00Z"}]},
+            ]}), encoding="utf-8")
+
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            self.write_calendar(root, "indycar", 2027, "2027-03-07")
-            with patch.object(check_schedules, "SOURCES", {}):
-                report = check_schedules.run_checks(root, date(2026, 12, 20), Mock())
-        self.assertEqual(report.exit_code, 0)
-        self.assertFalse(report.needs_attention)
-        self.assertIn("indycar 2027: not compared automatically (no official schedule parser)", report.notes)
+            with patch.object(check_schedules, "SOURCES", {"indycar": check_schedules.SOURCES["indycar"]}):
+                calendar(18)
+                report = check_schedules.run_checks(root, date(2027, 1, 5), fetch)
+                self.assertEqual(report.exit_code, 0, report.render())
+                self.assertEqual(report.differences, {"INDYCAR 2027": []})
+                calendar(25)
+                report = check_schedules.run_checks(root, date(2027, 1, 5), fetch)
+        self.assertEqual(report.exit_code, 1, report.render())
+        self.assertIn("our race day 2027-04-25, official 2027-04-18", report.render())
+        self.assertEqual(set(requested), {"https://www.indycar.com/Schedule?year=2027"})
 
     def test_differences_take_exit_code_one(self):
         report = check_schedules.Report({"X": ["changed"]}, {"Y": "down"}, [])

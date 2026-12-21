@@ -12,8 +12,9 @@ on:
       - "tests/test_check_schedules.py"
       - "tests/test_next_season_schedule.py"
   schedule:
-    # Once per day: compare the curated F2/F3, WEC and IMSA calendars in data/
-    # with the official schedules and track what needs attention in one issue.
+    # Once per day: compare the curated F2/F3, WEC, IMSA, INDYCAR and INDY NXT
+    # calendars in data/ with the official schedules and track what needs
+    # attention in one issue.
     - cron: "17 6 * * *"
 
 permissions:

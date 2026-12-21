@@ -579,7 +579,7 @@ def parse_rows(pdf: bytes, nationalities: dict[str, str], text: str | None = Non
 def main() -> None:
     global SEASON, STANDINGS_URL
     data_root = Path(os.environ.get("MOTORSPORT_DATA_ROOT", ROOT / "assets" / "data"))
-    SEASON = results_season(data_root / "wec", SEASON)
+    SEASON = results_season(data_root / "wec", datetime.now(timezone.utc).year)
     STANDINGS_URL = f"https://www.fiawec.com/en/season/{SEASON}"
     root = data_root / "wec" / str(SEASON)
     calendar_path = root / "calendar.json"

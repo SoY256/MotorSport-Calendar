@@ -7,6 +7,8 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from standings_progress import standings_overdue
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "assets" / "data"
 PUBLISHED_DATA = ROOT / "data"
@@ -74,13 +76,9 @@ def main() -> None:
         season_snapshot_at = max(snapshot_at, timestamp(calendar_doc["lastSuccessfulUpdate"]))
         drivers = load(root / "standings_drivers.json")["data"]
         teams = load(root / "standings_teams.json")["data"]
-        started = any(
-            timestamp(item["startTimeUtc"]) <= season_snapshot_at
-            for event in calendar
-            for item in event["sessions"]
-        )
-        # A season that has not started yet (next-season calendar) has no standings.
-        if not calendar or (started and (not drivers or not teams)):
+        # Standings exist once the season's first race has been classified;
+        # a next-season calendar or an opening weekend has none yet.
+        if not calendar or ((not drivers or not teams) and standings_overdue(root, season_snapshot_at)):
             failures.append(f"{series_id}: empty calendar/driver/team standings")
         driver_keys = [(item.get("category"), item["id"]) for item in drivers]
         team_keys = [(item.get("category"), item["id"]) for item in teams]

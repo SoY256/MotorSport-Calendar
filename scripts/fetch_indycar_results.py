@@ -1,4 +1,8 @@
-"""Store completed 2026 INDYCAR race classifications from the official API."""
+"""Store completed INDYCAR race classifications from the official API.
+
+The season is the latest one that has started (``seasons.results_season``),
+so a new season is picked up without code changes.
+"""
 
 from __future__ import annotations
 
@@ -10,6 +14,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from http_retry import read
+from seasons import results_season
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://www.indycar.com/api/results"
@@ -113,14 +118,20 @@ def matched_official_events(api: str, events: list[dict], completed: list[dict])
     return matched
 
 
+def completed_events(api: str, series_id: str, season: int) -> list[dict]:
+    """The season's completed events, oldest first (none before its first race)."""
+    official = get(f"{api}/SeasonDropDown?id={series_id}")
+    entry = next((item for item in official if str(item.get("Year")) == str(season)), None)
+    return list(reversed(entry["Events"])) if entry else []
+
+
 def main() -> None:
     data_root = Path(os.environ.get("MOTORSPORT_DATA_ROOT", ROOT / "assets" / "data"))
-    root = data_root / "indycar" / "2026"
+    season = results_season(data_root / "indycar", datetime.now(timezone.utc).year)
+    root = data_root / "indycar" / str(season)
     calendar_path = root / "calendar.json"
     calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))
-    official = get(f"{API}/SeasonDropDown?id={SERIES_ID}")
-    season = next(item for item in official if item["Year"] == "2026")
-    completed = list(reversed(season["Events"]))
+    completed = completed_events(API, SERIES_ID, season)
     events = calendar_doc["data"]
     updated = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     driver_teams: dict[str, str] = {}
@@ -128,7 +139,8 @@ def main() -> None:
         timed = [row for row in details.get("records", []) if row.get("BestLapTime")]
         if timed:
             fastest = min(timed, key=lambda row: row["BestLapTime"])
-            event["circuit"]["lapRecord"] = f"{display_lap_time(fastest['BestLapTime'])} • {fastest['DriverName']} (2026)"
+            event["circuit"]["lapRecord"] = (
+                f"{display_lap_time(fastest['BestLapTime'])} • {fastest['DriverName']} ({season})")
         rows = []
         for raw in details.get("records", []):
             team = raw.get("TeamName") or ""
@@ -156,7 +168,8 @@ def main() -> None:
     # INDYCAR publishes a drivers' championship, not a separate teams'
     # championship. For the app's team tab, aggregate the official driver
     # points by entrant instead of leaving the screen empty.
-    point_summary = get(f"{API}/YearPointSummary?year=2026&id={SERIES_ID}")
+    point_summary_url = f"{API}/YearPointSummary?year={season}&id={SERIES_ID}"
+    point_summary = get(point_summary_url)
     drivers = []
     for raw in point_summary.get("DriverList", []):
         name = raw.get("DriverName") or "Unknown"
@@ -165,10 +178,10 @@ def main() -> None:
                         "wins": raw.get("TotalWins", 0), "id": slug(name), "code": "",
                         "givenName": parts[0], "familyName": parts[-1] if len(parts) > 1 else "",
                         "nationality": DRIVER_COUNTRIES.get(slug(name)), "teamIds": [driver_teams[name]] if name in driver_teams else [],
-                        "teamNames": [next((row["team"]["name"] for event in events if event.get("resultsPath") for row in json.loads((root / event["resultsPath"]).read_text(encoding="utf-8"))["data"]["sessions"][0]["results"] if row["driver"]["id"] == slug(name)), "")],
+                        "teamNames": [next((row["team"]["name"] for event in events if event.get("resultsPath") for session in json.loads((root / event["resultsPath"]).read_text(encoding="utf-8"))["data"]["sessions"] for row in session.get("results", []) if row["driver"]["id"] == slug(name)), "")],
                         "teamColors": [TEAM_COLORS.get(driver_teams[name], "#607D8B")] if name in driver_teams else []})
     driver_doc = {"schemaVersion": 1, "lastSuccessfulUpdate": updated,
-                  "source": {"name": "official-indycar", "url": f"{API}/YearPointSummary?year=2026&id={SERIES_ID}"},
+                  "source": {"name": "official-indycar", "url": point_summary_url},
                   "data": drivers}
     (root / "standings_drivers.json").write_text(json.dumps(driver_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     team_names = {team_id: next((name for name, value in driver_teams.items() if value == team_id), team_id) for team_id in set(driver_teams.values())}

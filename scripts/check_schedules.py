@@ -31,6 +31,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.error import HTTPError
+from zoneinfo import ZoneInfo
 
 from http_retry import read
 
@@ -70,10 +71,20 @@ COUNTRY_CODES = {
     "United Arab Emirates": "ARE", "United Kingdom": "GBR", "United States of America": "USA",
     "United States": "USA", "USA": "USA",
 }
+INDY_SCHEDULE_URLS = {
+    "indycar": "https://www.indycar.com/Schedule?year={season}",
+    "indynxt": "https://www.indynxt.com/Schedule?year={season}",
+}
+# indycar.com and indynxt.com give race times in US Eastern time ("1:00 PM ET").
+INDY_TIME_ZONE = "America/New_York"
 
 
 class ParseError(RuntimeError):
     """The official page no longer looks like the markup the parser expects."""
+
+
+class SeasonNotShown(ParseError):
+    """The page does not (yet) show the requested season."""
 
 
 class SourceUnavailable(RuntimeError):
@@ -442,6 +453,71 @@ def parse_imsa_wikipedia(document: str, season: int) -> list[OfficialEvent]:
     raise ParseError("Wikipedia Schedule section has no table with Circuit and Date columns")
 
 
+@dataclass(frozen=True)
+class IndyRace:
+    """One race on the official INDYCAR or INDY NXT schedule."""
+    url: str  # event page, as linked (relative or absolute)
+    title: str
+    track: str
+    city: str
+    region: str
+    start: datetime  # UTC; noon Eastern while the time is not announced
+    time_tbc: bool
+
+
+def indy_card_field(card: str, name: str) -> str:
+    found = re.search(rf'class="event-card-{name}">(.*?)</', card, re.S)
+    return page_text(found.group(1)) if found else ""
+
+
+def indy_races(html: str, season: int) -> list[IndyRace]:
+    """Races on ``indycar.com`` / ``indynxt.com`` ``/Schedule?year=<season>``.
+
+    The page shows the current season when ``year`` has no schedule yet, so
+    the selected season is checked. The race cards follow the season filter;
+    the "next race" card repeats a race and is de-duplicated by its link.
+    """
+    selected = re.search(r'href="\?year=(\d{4})"[^>]*aria-selected="true"', html)
+    if selected is None or int(selected.group(1)) != season:
+        raise SeasonNotShown(f"the schedule page does not show the {season} season")
+    listing = html.find('data-tab-category="schedule"')
+    if listing < 0:
+        raise ParseError("no schedule list on the page")
+    zone = ZoneInfo(INDY_TIME_ZONE)
+    races: dict[str, IndyRace] = {}
+    for card in re.split(r'<div class="event-card(?=[ "])', html[listing:])[1:]:
+        link = re.search(
+            r'href="((?:https://www\.indy(?:car|nxt)\.com)?/Schedule/(\d{4})/[^"?#]+)"[^>]*class="event-card-link"', card)
+        if link and int(link.group(2)) != season:
+            continue
+        title, track = indy_card_field(card, "title"), indy_card_field(card, "track-name")
+        day = re.fullmatch(rf"({MONTH_PATTERN})\s+(\d{{1,2}})", indy_card_field(card, "header-date"))
+        city, _, region = indy_card_field(card, "track-location").partition(",")
+        if not (title and track and day and city.strip() and region.strip()):
+            raise ParseError(f"schedule card without date, track or location: {title or track or card[:80]!r}")
+        when = date(season, month_number(day.group(1)), int(day.group(2)))
+        time_text = indy_card_field(card, "header-time")
+        clock = re.fullmatch(r"(\d{1,2}):(\d{2})\s*([AP])\.?M\.?\s*ET", time_text, re.I)
+        if clock:
+            hour, minute = int(clock.group(1)) % 12 + (12 if clock.group(3).upper() == "P" else 0), int(clock.group(2))
+        elif re.fullmatch(r"(?:TB[ACD])?", time_text, re.I):
+            hour, minute = 12, 0
+        else:
+            raise ParseError(f"unexpected race time {time_text!r} for {title}")
+        start = datetime(when.year, when.month, when.day, hour, minute, tzinfo=zone).astimezone(timezone.utc)
+        url = link.group(1) if link else ""
+        race = IndyRace(url, title, track, city.strip(), region.strip(), start, clock is None)
+        races.setdefault(url or f"{when}|{track}|{title}", race)
+    if not races:
+        raise ParseError(f"no races on the {season} schedule page")
+    return sorted(races.values(), key=lambda race: race.start)
+
+
+def parse_indy(html: str, season: int) -> list[OfficialEvent]:
+    """Race days (UTC) from the official schedule, keyed by the venue's city."""
+    return [OfficialEvent(race.title, venue_key(race.city), race.start.date()) for race in indy_races(html, season)]
+
+
 def country_key(event: dict) -> str:
     return event["circuit"]["countryCode"]
 
@@ -466,10 +542,14 @@ class Reference:
 
 SOURCES = {
     "wec": Source("wec", "FIA WEC", "https://www.fiawec.com/en/season/{season}", parse_wec, country_key),
-    "f2": Source("f2", "FIA Formula 2", "https://www.fiaformula2.com/Calendar", parse_fia_feeder, country_key),
-    "f3": Source("f3", "FIA Formula 3", "https://www.fiaformula3.com/Calendar", parse_fia_feeder, country_key),
+    "f2": Source("f2", "FIA Formula 2", "https://www.fiaformula2.com/en/racing/{season}", parse_fia_feeder,
+                 country_key),
+    "f3": Source("f3", "FIA Formula 3", "https://www.fiaformula3.com/en/racing/{season}", parse_fia_feeder,
+                 country_key),
     "imsa": Source("imsa", "IMSA WeatherTech",
                    "https://www.imsa.com/{season}/schedule", parse_imsa, circuit_key),
+    "indycar": Source("indycar", "INDYCAR", INDY_SCHEDULE_URLS["indycar"], parse_indy, locality_key),
+    "indynxt": Source("indynxt", "INDY NXT", INDY_SCHEDULE_URLS["indynxt"], parse_indy, locality_key),
 }
 # Tried in order when the official schedule page cannot be read or parsed.
 # Unofficial backups are only compared with; they never change app data.
@@ -482,8 +562,6 @@ BACKUPS = {
                   official=False),
     ),
 }
-# Curated calendars without a parseable official schedule page.
-UNCHECKED_SERIES = ("indycar", "indynxt")
 
 
 def utc_date(value: str) -> date:
@@ -656,9 +734,11 @@ class Report:
         return "\n".join(lines)
 
 
-# Series whose next-season calendar is imported automatically once announced
-# (scripts/fetch_next_season.py and the self-switching GT3 importer).
-AUTO_NEXT_SEASON = {"f1", "wec"}
+# Series whose next-season calendar is imported automatically once announced:
+# scripts/fetch_next_season.py (F1, WEC, INDYCAR, INDY NXT) and
+# scripts/fetch_feeder_data.py (F2, F3). IMSA is checked: imsa.com blocks
+# GitHub's runners, so its announcement is also detected from the backups.
+AUTO_NEXT_SEASON = {"f1", "wec", "f2", "f3", "indycar", "indynxt"}
 
 
 def page_season(html: str) -> int | None:
@@ -738,15 +818,6 @@ def run_checks(data_root: Path, today: date, fetch: Callable[[str], str] = fetch
         for season in seasons:
             check_season(data_root, source, season, today, fetch, report)
         check_next_season(data_root, series, source, latest, fetch, report)
-    for series in UNCHECKED_SERIES:
-        season = latest_season(data_root, series)
-        if season is None:
-            continue
-        events = calendar_events(load_calendar(data_root, series, season), lambda event: "")
-        if all(event.date < today - timedelta(days=1) for event in events):
-            report.notes.append(f"{series} {season}: season complete, nothing to check")
-        else:
-            report.notes.append(f"{series} {season}: not compared automatically (no official schedule parser)")
     return report
 
 
@@ -756,19 +827,24 @@ def check_next_season(data_root: Path, series: str, source: Source, latest: int,
     upcoming = latest + 1
     if series in AUTO_NEXT_SEASON or (data_root / series / str(upcoming) / "calendar.json").is_file():
         return
-    url = source.url.format(season=upcoming)
-    try:
-        html = fetch(url)
-        if page_season(html) not in (upcoming, None if "{season}" in source.url else -1):
+    primary = Reference("official schedule page", source.url, source.parse, source.key, official=True)
+    for reference in (primary, *BACKUPS.get(series, ())):
+        url = reference.url.format(season=upcoming)
+        try:
+            html = fetch(url)
+            if reference is primary and page_season(html) not in (
+                    upcoming, None if "{season}" in source.url else -1):
+                continue
+            events = reference.parse(html, upcoming)
+        except Exception:  # noqa: BLE001 - not announced yet (or this source is unavailable)
+            continue
+        if len(events) >= 3:
+            where = "the official calendar" if reference.official else f"the calendar (per {reference.name})"
+            report.notices.append(
+                f"{source.label} {upcoming}: {where} ({len(events)} events) is published at {url}; "
+                f"add data/{series}/{upcoming}/calendar.json"
+            )
             return
-        events = source.parse(html, upcoming)
-    except Exception:  # noqa: BLE001 - not announced yet
-        return
-    if len(events) >= 3:
-        report.notices.append(
-            f"{source.label} {upcoming}: the official calendar ({len(events)} events) is published at {url}; "
-            f"add data/{series}/{upcoming}/calendar.json"
-        )
 
 
 def gh(*args: str) -> str:

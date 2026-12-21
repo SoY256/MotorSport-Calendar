@@ -2,16 +2,16 @@
 
 The regular importers produce the season that is running. Before the next
 season starts, its official calendar is often already published (F1, FIA
-WEC and IMSA announce it during the current season). This importer writes those
-calendars to ``data/<series>/<next season>/`` so the app can show them; the
-regular importer takes the folder over once the season has started.
+WEC, IMSA, INDYCAR and INDY NXT announce it during the current season). This
+importer writes those calendars to ``data/<series>/<next season>/`` so the app
+can show them; the regular importer takes the folder over once the season has
+started. (F2 and F3 are imported by ``fetch_feeder_data.py``.)
 
 Times that the organisers have not confirmed are marked ``timeTbc``.
 """
 
 from __future__ import annotations
 
-import html as html_lib
 import json
 import os
 import re
@@ -19,10 +19,14 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urljoin
 
 from fetch_data import slugify, write_json
 from fetch_wec_results import RACE_PAGE_ALIASES, official_timetable
-from check_schedules import SOURCES, ParseError, circuit_key, fetch_page, imsa_event_cards, page_text, parse_wec
+from check_schedules import (
+    COUNTRY_CODES, SOURCES, IndyRace, ParseError, SeasonNotShown, circuit_key, fetch_page, imsa_event_cards,
+    indy_races, page_text, parse_wec, venue_key,
+)
 from http_retry import read
 from seasons import results_season
 
@@ -53,6 +57,21 @@ WEC_NEW_EVENTS = {
     "bahrain": ("8 Hours of Bahrain", "Bahrain International Circuit", "Sakhir", "Bahrain", "BHR"),
 }
 WEC_RACE_MINUTES = {"24-hours": 1440, "8-hours": 480, "1812km": 600}
+US_STATES = frozenset({
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
+    "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky",
+    "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi",
+    "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico",
+    "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania",
+    "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont",
+    "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming", "D.C.", "DC", "District of Columbia",
+})
+CANADIAN_PROVINCES = frozenset({
+    "Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador",
+    "Nova Scotia", "Ontario", "Prince Edward Island", "Quebec", "Québec", "Saskatchewan",
+})
+# INDYCAR and INDY NXT share venues; each also learns the other's circuit names.
+IDENTITY_SERIES = {"indycar": ("indycar", "indynxt"), "indynxt": ("indynxt", "indycar")}
 
 
 def get(url: str) -> str:
@@ -234,7 +253,93 @@ def imsa_calendar(season: int, previous: list[dict]) -> list[dict]:
     return events
 
 
-BUILDERS = {"f1": f1_calendar, "wec": wec_calendar, "imsa": imsa_calendar}
+# --------------------------------------------------------------------------
+# INDYCAR and INDY NXT (indycar.com / indynxt.com schedule pages)
+# --------------------------------------------------------------------------
+
+
+def indy_country(region: str) -> tuple[str, str]:
+    """Country name and ISO code for the state, province or country of a venue."""
+    if region in US_STATES:
+        return "United States", "USA"
+    if region in CANADIAN_PROVINCES:
+        return "Canada", "CAN"
+    if region in COUNTRY_CODES:
+        return region, COUNTRY_CODES[region]
+    raise ParseError(f"unknown country {region!r}; extend US_STATES or COUNTRY_CODES")
+
+
+def track_words(name: str, city: str) -> set[str]:
+    """Distinctive words of a track name ("IMS Road Course" -> ims, road, course)."""
+    return set(venue_key(name).split()) - set(venue_key(city).split()) - {"of", "the", "street", "streets"}
+
+
+def known_indy_event(race: IndyRace, previous: list[dict]) -> dict | None:
+    """Our earlier event at the venue of ``race``, so its circuit keeps the name
+    the app knows ("Long Beach Street Circuit", not "Streets of Long Beach").
+
+    Venues are matched by city; several venues in one city (Indianapolis road
+    course and oval) by their distinctive track words. "Streets of <city>" is
+    the street circuit of that city.
+    """
+    city = venue_key(race.city)
+    candidates = [event for event in previous if venue_key(event["circuit"].get("locality", "")) == city]
+    official = track_words(race.track, race.city)
+    if not official:
+        venues = {event["circuit"]["name"] for event in candidates}
+        return candidates[0] if len(venues) == 1 else None
+
+    def similarity(event: dict) -> float:
+        ours = track_words(event["circuit"]["name"], race.city)
+        return len(official & ours) / len(official | ours) if official | ours else 0.0
+
+    best = max(candidates, key=similarity, default=None)
+    return best if best is not None and similarity(best) > 0 else None
+
+
+def base_name(name: str) -> str:
+    """Event name without a doubleheader suffix ("Milwaukee 2", "Barber Race 1")."""
+    return re.sub(r"\s+(?:Race\s+)?[1-9]$", "", name)
+
+
+def indy_calendar(series: str, season: int, previous: list[dict]) -> list[dict]:
+    url = SOURCES[series].url.format(season=season)
+    try:
+        races = indy_races(fetch_page(url), season)
+    except SeasonNotShown:
+        return []  # not announced yet
+    if len(races) < 8:
+        return []
+    named = []
+    for race in races:
+        known = known_indy_event(race, previous)
+        if known is not None:
+            name = base_name(known["name"])
+            venue = {key: known["circuit"][key] for key in ("id", "name", "locality", "country", "countryCode")}
+        else:
+            # A new venue: the place named by its event link ("/Schedule/2027/Kansas").
+            slug = race.url.rstrip("/").rsplit("/", 1)[-1] if race.url else ""
+            name = re.sub(r"-?Race\d$", "", slug).replace("-", " ").strip() or race.track
+            venue = circuit(race.track, race.city, *indy_country(race.region))
+        named.append((race, name, venue))
+    events = []
+    for race, name, venue in named:
+        same_venue = [item for item in named if item[2]["id"] == venue["id"]]
+        if len(same_venue) > 1:
+            name = f"{name} Race {same_venue.index((race, name, venue)) + 1}"
+        session = {"type": "R", "name": "Race", "startTimeUtc": iso(race.start), "cancelled": False}
+        if race.time_tbc:
+            session["timeTbc"] = True
+        events.append({"name": name, "circuit": venue, "sessions": [session],
+                       "url": urljoin(url, race.url) if race.url else url})
+    return events
+
+
+BUILDERS = {
+    "f1": f1_calendar, "wec": wec_calendar, "imsa": imsa_calendar,
+    "indycar": lambda season, previous: indy_calendar("indycar", season, previous),
+    "indynxt": lambda season, previous: indy_calendar("indynxt", season, previous),
+}
 
 
 def publish(series: str, season: int, events: list[dict], data_root: Path) -> None:
@@ -255,7 +360,7 @@ def publish(series: str, season: int, events: list[dict], data_root: Path) -> No
     for stale in (folder / "events").glob("*.json"):
         if stale.relative_to(folder).as_posix() not in {event["resultsPath"] for event in calendar}:
             stale.unlink()
-    calendar_url = (SOURCES["imsa"].url.format(season=season) if series == "imsa"
+    calendar_url = (SOURCES[series].url.format(season=season) if series in ("imsa", "indycar", "indynxt")
                     else events[0]["url"].rsplit("/", 1)[0])
     write_json(folder / "calendar.json", document(calendar, calendar_url, updated))
     for name in ("standings_drivers.json", "standings_teams.json"):
@@ -273,8 +378,10 @@ def main() -> int:
         folder = series_root / str(season)
         if not managed_by_us(folder):
             continue
+        previous = [event for name in IDENTITY_SERIES.get(series, (series,))
+                    for event in previous_events(data_root / name, season)]
         try:
-            events = builder(season, previous_events(series_root, season))
+            events = builder(season, previous)
         except Exception as error:  # an unpublished or unreachable calendar is not an error
             print(f"{series} {season}: next season unavailable ({error})", file=sys.stderr)
             continue

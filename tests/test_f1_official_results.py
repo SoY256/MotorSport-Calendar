@@ -131,6 +131,30 @@ class OfficialF1ResultsTests(unittest.TestCase):
             self.assertEqual(document["data"]["sessions"], [notice])
             self.assertIn("lastSuccessfulUpdate", document)
 
+    def test_an_unavailable_session_page_is_skipped_not_fatal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            season = root / "f1" / "2026"
+            (season / "events").mkdir(parents=True)
+            (season / "calendar.json").write_text(json.dumps({"data": [{
+                "id": "vegas", "round": 21, "name": "Las Vegas Grand Prix", "resultsPath": "events/vegas.json",
+                "sessions": [{"type": "FP1", "name": "Practice 1", "startTimeUtc": "2026-11-20T00:30:00Z",
+                              "durationMinutes": 60}],
+            }]}), encoding="utf-8")
+            result = season / "events" / "vegas.json"
+            result.write_text(json.dumps({"data": {"eventId": "vegas", "sessions": []}}), encoding="utf-8")
+            with patch.object(official, "DATA", root), \
+                    patch.object(official, "race_pages", return_value={21: ("1300", "las-vegas")}), \
+                    patch.object(official, "metadata", return_value=({}, {})), \
+                    patch.object(official, "fetch", side_effect=RuntimeError("HTTP Error 503")), \
+                    patch.object(official, "standings_behind", return_value=False), \
+                    patch.object(official, "datetime", wraps=datetime) as clock, \
+                    patch("sys.stderr") as stderr:
+                clock.now.return_value = datetime(2026, 11, 22, tzinfo=timezone.utc)
+                official.main(live=True)
+            self.assertIn("official source unavailable", "".join(str(call) for call in stderr.write.call_args_list))
+            self.assertEqual(json.loads(result.read_text(encoding="utf-8"))["data"]["sessions"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

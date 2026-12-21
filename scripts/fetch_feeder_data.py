@@ -1,101 +1,59 @@
-"""Fetch the official 2026 Formula 2 and Formula 3 calendars and results."""
+"""Fetch the official Formula 2 and Formula 3 calendars, results and standings.
+
+A season's rounds come from its race hub (``/en/racing/<season>``) and the
+round pages, so a new season needs no code change: the season being raced is
+imported, and the next one as soon as the organiser publishes its hub. Each
+round keeps the event name and venue our data already uses for its circuit
+(else those of the Formula 1 weekend it supports); the app keys circuit maps,
+flags and lap records by them.
+"""
 
 from __future__ import annotations
 
 import json
 import os
 import re
+import sys
 import unicodedata
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from http_retry import read
+from seasons import parse_time, results_season
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get("MOTORSPORT_DATA_ROOT", ROOT / "assets" / "data"))
 NOW = datetime.now(timezone.utc)
 UPDATED = NOW.isoformat().replace("+00:00", "Z")
 HEADERS = {"User-Agent": "MotorSport-Calendar/0.1 (+https://github.com/SoY256/MotorSport-Calendar)"}
+SITES = {"f2": "https://www.fiaformula2.com", "f3": "https://www.fiaformula3.com"}
+SIBLING = {"f2": "f3", "f3": "f2"}
+VENUE_KEYS = ("id", "name", "locality", "country", "countryCode")
 
-ROUNDS = {
-    "f2": [
-        ("melbourne", "Australian Grand Prix", "Albert Park Grand Prix Circuit", "Melbourne", "Australia", "AUS", "2026-03-06", "2026-03-08"),
-        ("miami-gardens", "Miami Grand Prix", "Miami International Autodrome", "Miami", "United States", "USA", "2026-05-01", "2026-05-03"),
-        ("montreal", "Canadian Grand Prix", "Circuit Gilles Villeneuve", "Montreal", "Canada", "CAN", "2026-05-22", "2026-05-24"),
-        ("monte-carlo", "Monaco Grand Prix", "Circuit de Monaco", "Monte Carlo", "Monaco", "MCO", "2026-06-04", "2026-06-07"),
-        ("barcelona", "Barcelona Grand Prix", "Circuit de Barcelona-Catalunya", "Barcelona", "Spain", "ESP", "2026-06-12", "2026-06-14"),
-        ("spielberg", "Austrian Grand Prix", "Red Bull Ring", "Spielberg", "Austria", "AUT", "2026-06-26", "2026-06-28"),
-        ("silverstone", "British Grand Prix", "Silverstone Circuit", "Silverstone", "United Kingdom", "GBR", "2026-07-03", "2026-07-05"),
-        ("spa-francorchamps", "Belgian Grand Prix", "Circuit de Spa-Francorchamps", "Stavelot", "Belgium", "BEL", "2026-07-17", "2026-07-19"),
-        ("budapest", "Hungarian Grand Prix", "Hungaroring", "Budapest", "Hungary", "HUN", "2026-07-24", "2026-07-26"),
-        ("monza", "Italian Grand Prix", "Autodromo Nazionale di Monza", "Monza", "Italy", "ITA", "2026-09-04", "2026-09-06"),
-        ("madrid", "Madrid Grand Prix", "Madring", "Madrid", "Spain", "ESP", "2026-09-11", "2026-09-13"),
-        ("baku", "Azerbaijan Grand Prix", "Baku City Circuit", "Baku", "Azerbaijan", "AZE", "2026-09-24", "2026-09-26"),
-        ("lusail", "Qatar Grand Prix", "Lusail International Circuit", "Lusail", "Qatar", "QAT", "2026-11-27", "2026-11-29"),
-        ("yas-marina", "Abu Dhabi Grand Prix", "Yas Marina Circuit", "Abu Dhabi", "United Arab Emirates", "ARE", "2026-12-04", "2026-12-06"),
-    ],
-    "f3": [],
-}
-ROUNDS["f3"] = [row for row in ROUNDS["f2"] if row[0] in {
-    "melbourne", "monte-carlo", "barcelona", "spielberg", "silverstone",
-    "spa-francorchamps", "budapest", "monza", "madrid",
-}]
-
-DRIVERS = {
-    "f2": [
-        ("Nikola", "Tsolov", "Bulgarian", "campos", 167), ("Gabriele", "Mini", "Italian", "prema", 147),
-        ("Rafael", "Câmara", "Brazilian", "invicta", 145), ("Alexander", "Dunne", "Irish", "rodin", 108),
-        ("Noel", "Leon", "Mexican", "aix", 94), ("Kush", "Maini", "Indian", "dams", 88),
-        ("Dino", "Beganovic", "Swedish", "hitech", 79), ("Laurens", "van Hoepen", "Dutch", "trident", 65),
-        ("Martinius", "Stenshorne", "Norwegian", "rodin", 59), ("Tasanapol", "Inthraphuvasak", "Thai", "art", 59),
-        ("Joshua", "Dürksen", "Paraguayan", "aix", 42), ("Rafael", "Villagomez", "Mexican", "van-amersfoort", 38),
-        ("Ritomo", "Miyata", "Japanese", "art", 34), ("Oliver", "Goethe", "German", "mp", 29),
-        ("Sebastian", "Montoya", "Colombian", "prema", 28), ("Colton", "Herta", "American", "hitech", 26),
-        ("Roman", "Bilinski", "Polish", "dams", 24),
-    ],
-    "f3": [
-        ("Freddie", "Slater", "British", "trident", 130), ("Ugo", "Ugochukwu", "American", "campos", 122),
-        ("Théophile", "Naël", "French", "van-amersfoort", 75), ("Ernesto", "Rivera", "Mexican", "campos", 72),
-        ("Brando", "Badoer", "Italian", "van-amersfoort", 71), ("Noah", "Stromsted", "Danish", "trident", 59),
-        ("Hiyu", "Yamakoshi", "Japanese", "van-amersfoort", 55), ("Maciej", "Gladysz", "Polish", "art", 54),
-        ("Bruno", "Del Pino", "Spanish", "mp", 49), ("Pedro", "Clerot", "Brazilian", "rodin", 48),
-        ("Tuukka", "Taponen", "Finnish", "mp", 46), ("Taito", "Kato", "Japanese", "art", 45),
-        ("Jin", "Nakamura", "Japanese", "hitech", 39), ("Mattia", "Colnaghi", "Italian", "mp", 39),
-        ("James", "Wharton", "Australian", "art", 28), ("Enzo", "Deligny", "French", "rodin", 28),
-        ("Louis", "Sharp", "New Zealander", "rodin", 21), ("Gerrard", "Xie", "Chinese", "dams", 20),
-        ("Kanato", "Le", "Japanese", "hitech", 20), ("Alessandro", "Giusti", "French", "dams", 17),
-        ("Yevan", "David", "Sri Lankan", "aix", 15), ("Matteo", "De Palo", "Italian", "trident", 7),
-        ("Nicola", "Lacorte", "Italian", "prema", 6), ("Brad", "Benavides", "American", "aix", 6),
-        ("Christian", "Ho", "Singaporean", "dams", 2),
-    ],
-}
-
-TEAM_NAMES = {
-    "campos": "Campos Racing", "prema": "PREMA Racing", "invicta": "Invicta Racing", "rodin": "Rodin Motorsport",
-    "aix": "AIX Racing", "dams": "DAMS Lucas Oil", "hitech": "Hitech TGR", "trident": "Trident",
-    "art": "ART Grand Prix", "van-amersfoort": "Van Amersfoort Racing", "mp": "MP Motorsport",
-}
-TEAM_COLOURS = {"campos": "#E5D100", "prema": "#E10600", "invicta": "#26A9E0", "rodin": "#F36F21", "aix": "#00A651", "dams": "#0067B1", "hitech": "#ED1C24", "trident": "#183883", "art": "#EE3124", "van-amersfoort": "#F58220", "mp": "#F15A29"}
-DRIVER_NATIONALITIES = {f"{given} {family}": nationality for values in DRIVERS.values() for given, family, nationality, _, _ in values}
-DRIVER_NATIONALITIES.update({
-    # Verified against the official 2026 F2/F3 entry lists and result sheets.
-    "John Bennett": "British",
-    "Emerson Fittipaldi": "Brazilian",
-    "Nico Varrone": "Argentine",
-    "Nicolas Varrone": "Argentine",
-    "Mari Boya": "Spanish",
-    "Cian Shields": "British",
-    "Alex Powell": "American",
-    "Fionn McLaughlin": "Irish",
-    "Fernando Barrichello": "Brazilian",
-    "Jose Garfias": "Mexican",
-    "Nandhavud Bhirombhakdi": "Thai",
-    "Ricardo Escotto": "Mexican",
-    "Patrick Heuzenroeder": "Australian",
-    "Woohyun Shin": "South Korean",
+# Nationalities for result rows without a country code, verified against the
+# official F2/F3 entry lists and result sheets.
+DRIVER_NATIONALITIES = {
+    "Nikola Tsolov": "Bulgarian", "Gabriele Mini": "Italian", "Rafael Câmara": "Brazilian",
+    "Alexander Dunne": "Irish", "Noel Leon": "Mexican", "Kush Maini": "Indian", "Dino Beganovic": "Swedish",
+    "Laurens van Hoepen": "Dutch", "Martinius Stenshorne": "Norwegian", "Tasanapol Inthraphuvasak": "Thai",
+    "Joshua Dürksen": "Paraguayan", "Rafael Villagomez": "Mexican", "Ritomo Miyata": "Japanese",
+    "Oliver Goethe": "German", "Sebastian Montoya": "Colombian", "Colton Herta": "American",
+    "Roman Bilinski": "Polish", "Freddie Slater": "British", "Ugo Ugochukwu": "American",
+    "Théophile Naël": "French", "Ernesto Rivera": "Mexican", "Brando Badoer": "Italian",
+    "Noah Stromsted": "Danish", "Hiyu Yamakoshi": "Japanese", "Maciej Gladysz": "Polish",
+    "Bruno Del Pino": "Spanish", "Pedro Clerot": "Brazilian", "Tuukka Taponen": "Finnish",
+    "Taito Kato": "Japanese", "Jin Nakamura": "Japanese", "Mattia Colnaghi": "Italian",
+    "James Wharton": "Australian", "Enzo Deligny": "French", "Louis Sharp": "New Zealander",
+    "Gerrard Xie": "Chinese", "Kanato Le": "Japanese", "Alessandro Giusti": "French",
+    "Yevan David": "Sri Lankan", "Matteo De Palo": "Italian", "Nicola Lacorte": "Italian",
+    "Brad Benavides": "American", "Christian Ho": "Singaporean", "John Bennett": "British",
+    "Emerson Fittipaldi": "Brazilian", "Nico Varrone": "Argentine", "Nicolas Varrone": "Argentine",
+    "Mari Boya": "Spanish", "Cian Shields": "British", "Alex Powell": "American", "Fionn McLaughlin": "Irish",
+    "Fernando Barrichello": "Brazilian", "Jose Garfias": "Mexican", "Nandhavud Bhirombhakdi": "Thai",
+    "Ricardo Escotto": "Mexican", "Patrick Heuzenroeder": "Australian", "Woohyun Shin": "South Korean",
     "Salim Hanna": "Colombian",
-})
+}
 
 
 def slug(value: str) -> str:
@@ -243,14 +201,95 @@ def timed_lap(raw: dict) -> tuple[float, str, str] | None:
     return seconds, value, driver
 
 
-def build(series: str) -> None:
-    base = f"https://www.fiaformula{2 if series == 'f2' else 3}.com/en/racing/2026"
-    events = []
-    driver_metadata: dict[str, dict] = {}
-    for number, row in enumerate(ROUNDS[series], 1):
-        race_slug, name, circuit, locality, country, code, start, end = row
+def round_slugs(hub: str, season: int) -> list[str]:
+    """Round pages linked from a season's race hub ("F2 Calendar 2026")."""
+    title = re.search(r"<title>([^<]*)</title>", hub, re.I)
+    if title is None or str(season) not in title.group(1):
+        raise RuntimeError(f"the race hub does not show the {season} calendar")
+    slugs = list(dict.fromkeys(re.findall(rf'href="/en/racing/{season}/([a-z0-9-]+)"', hub)))
+    if not slugs:
+        raise RuntimeError(f"no {season} rounds on the race hub")
+    return slugs
+
+
+def meeting(html: str) -> dict:
+    """The round's meeting record (venue, dates, sessions) embedded in its page."""
+    start = html.find('{"meetingSessions":')
+    if start < 0:
+        raise RuntimeError("Official round page has no meeting record")
+    record, _ = json.JSONDecoder().raw_decode(html[start:])
+    return record
+
+
+def load_events(path: Path) -> list[dict]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))["data"]
+    except (FileNotFoundError, KeyError, ValueError):
+        return []
+
+
+def known_venues(series: str) -> dict[str, tuple[str, dict]]:
+    """Event name and venue our data uses per circuit name: the series' own
+    calendars (newest season first), then the other feeder series."""
+    venues: dict[str, tuple[str, dict]] = {}
+    for name in (series, SIBLING[series]):
+        for path in sorted((OUT / name).glob("*/calendar.json"), reverse=True):
+            for event in load_events(path):
+                circuit = event["circuit"]
+                venues.setdefault(circuit["name"], (event["name"], {key: circuit[key] for key in VENUE_KEYS}))
+    return venues
+
+
+def f1_weekend(season: int, first: date, last: date) -> dict | None:
+    """The Formula 1 event whose race day falls on a feeder round's weekend."""
+    matches = []
+    for event in load_events(OUT / "f1" / str(season) / "calendar.json"):
+        days = [session["startTimeUtc"][:10] for session in event.get("sessions", [])]
+        if (not event.get("cancelled") and days
+                and first - timedelta(days=1) <= date.fromisoformat(max(days)) <= last + timedelta(days=1)):
+            matches.append(event)
+    return matches[0] if len(matches) == 1 else None
+
+
+def round_venue(record: dict, known: dict[str, tuple[str, dict]], f1_event: dict | None) -> tuple[str, dict]:
+    """Event name and venue of a round, named as our data names its circuit."""
+    f1_circuit = f1_event["circuit"] if f1_event else None
+    for circuit_name in (f1_circuit["name"] if f1_circuit else None, record.get("circuitOfficialName")):
+        if circuit_name in known:
+            name, venue = known[circuit_name]
+            return name, dict(venue)
+    if f1_event:
+        return f1_event["name"], {"id": slug(f1_circuit["name"]), **{key: f1_circuit[key] for key in VENUE_KEYS[1:]}}
+    print(f"{record.get('meetingName')}: no Formula 1 weekend, using the official meeting record", file=sys.stderr)
+    return record["meetingName"], {
+        "id": slug(record["circuitOfficialName"]), "name": record["circuitOfficialName"],
+        "locality": record.get("meetingLocation"), "country": record.get("meetingCountryName"),
+        "countryCode": record.get("meetingCountryCode"),
+    }
+
+
+def build(series: str, season: int, hub: str) -> None:
+    """Write one season's calendar, results and standings (after every page
+    has been read, so a failed request never leaves a partial season)."""
+    base = f"{SITES[series]}/en/racing/{season}"
+    rounds = []
+    for race_slug in round_slugs(hub, season):
         url = f"{base}/{race_slug}"
         html = page(url)
+        record = meeting(html)
+        if not record.get("isTestEvent"):
+            rounds.append((record["meetingStartDate"], url, html, record))
+    if not rounds:
+        raise RuntimeError(f"{series} {season}: no race rounds on {base}")
+    known = known_venues(series)
+    folder = OUT / series / str(season)
+    documents: dict[Path, tuple[object, str]] = {}
+    events = []
+    driver_metadata: dict[str, dict] = {}
+    for number, (start, url, html, record) in enumerate(sorted(rounds, key=lambda item: item[0]), 1):
+        end = record["meetingEndDate"]
+        f1_event = f1_weekend(season, date.fromisoformat(start), date.fromisoformat(end))
+        name, circuit_data = round_venue(record, known, f1_event)
         sessions = official_sessions(series, html)
         calendar_sessions, result_sessions = [], []
         fastest_lap: tuple[float, str, str] | None = None
@@ -278,53 +317,75 @@ def build(series: str) -> None:
             if rows:
                 result_sessions.append({"type": classification, "name": short, "startTimeUtc": stamp, "results": rows})
         if not calendar_sessions:
-            calendar_sessions = [{"type": "R", "name": "Feature Race", "startTimeUtc": f"{end}T12:00:00Z", "cancelled": False}]
+            # Round announced, timetable not published yet: only its race day is known.
+            calendar_sessions = [{"type": "R", "name": "Feature Race", "startTimeUtc": f"{end}T12:00:00Z",
+                                  "cancelled": False, "timeTbc": True}]
         filename = f"{number:02d}-{slug(name)}.json"
-        event_id = f"{series}-2026-{number}"
-        circuit_data = {"id": slug(circuit), "name": circuit, "locality": locality, "country": country, "countryCode": code}
+        event_id = f"{series}-{season}-{number}"
         if fastest_lap is not None:
-            circuit_data["lapRecord"] = f"{fastest_lap[1]} • {fastest_lap[2]} (2026)"
-        events.append({"id": event_id, "seriesId": series, "season": 2026, "round": number, "name": name, "cancelled": False,
+            circuit_data["lapRecord"] = f"{fastest_lap[1]} • {fastest_lap[2]} ({season})"
+        events.append({"id": event_id, "seriesId": series, "season": season, "round": number, "name": name, "cancelled": False,
                        "circuit": circuit_data,
                        "sessions": calendar_sessions, "resultsPath": f"events/{filename}"})
-        write(OUT / series / "2026" / "events" / filename, {"eventId": event_id, "sessions": result_sessions}, url)
-    write(OUT / series / "2026" / "calendar.json", events, base)
+        documents[folder / "events" / filename] = ({"eventId": event_id, "sessions": result_sessions}, url)
+    documents[folder / "calendar.json"] = (events, base)
 
-    standings_url = f"https://www.fiaformula{2 if series == 'f2' else 3}.com/en/standings/2026/drivers"
-    portraits = official_portraits(series)
-    raw_drivers = embedded_array(page(standings_url), "standings")
-    drivers = []
-    for raw in raw_drivers:
-        given, family = raw.get("driverFirstName", ""), raw.get("driverLastName", "")
-        driver_id = slug(f"{given}-{family}")
-        metadata = driver_metadata.get(driver_id, {})
-        drivers.append({
+    standings_url = f"{SITES[series]}/en/standings/{season}/drivers"
+    teams_url = standings_url.replace("drivers", "teams")
+    drivers: list[dict] = []
+    teams: list[dict] = []
+    # A season that has not started yet has no standings to read.
+    if any(parse_time(session["startTimeUtc"]) <= NOW for event in events for session in event["sessions"]):
+        portraits = official_portraits(series)
+        for raw in embedded_array(page(standings_url), "standings"):
+            given, family = raw.get("driverFirstName", ""), raw.get("driverLastName", "")
+            driver_id = slug(f"{given}-{family}")
+            metadata = driver_metadata.get(driver_id, {})
+            drivers.append({
+                "position": int(raw["displayPosition"]),
+                "points": raw.get("championshipPoints", 0),
+                "wins": 0,
+                "id": driver_id,
+                "code": raw.get("driverTLA") or metadata.get("code", ""),
+                "givenName": given,
+                "familyName": family,
+                "nationality": metadata.get("nationality"),
+                "teamIds": [metadata["teamId"]] if metadata.get("teamId") else [],
+                "imageUrl": portraits.get(driver_id),
+            })
+        teams = [{
             "position": int(raw["displayPosition"]),
             "points": raw.get("championshipPoints", 0),
             "wins": 0,
-            "id": driver_id,
-            "code": raw.get("driverTLA") or metadata.get("code", ""),
-            "givenName": given,
-            "familyName": family,
-            "nationality": metadata.get("nationality"),
-            "teamIds": [metadata["teamId"]] if metadata.get("teamId") else [],
-            "imageUrl": portraits.get(driver_id),
-        })
-    write(OUT / series / "2026" / "standings_drivers.json", drivers, standings_url)
-    teams_url = standings_url.replace("drivers", "teams")
-    raw_teams = embedded_array(page(teams_url), "standings")
-    teams = [{
-        "position": int(raw["displayPosition"]),
-        "points": raw.get("championshipPoints", 0),
-        "wins": 0,
-        "id": slug(raw["teamName"]),
-        "name": raw["teamName"],
-        "nationality": None,
-        "color": f"#{(raw.get('teamColourCode') or '777777').lstrip('#')}",
-    } for raw in raw_teams]
-    write(OUT / series / "2026" / "standings_teams.json", teams, teams_url)
+            "id": slug(raw["teamName"]),
+            "name": raw["teamName"],
+            "nationality": None,
+            "color": f"#{(raw.get('teamColourCode') or '777777').lstrip('#')}",
+        } for raw in embedded_array(page(teams_url), "standings")]
+    documents[folder / "standings_drivers.json"] = (drivers, standings_url)
+    documents[folder / "standings_teams.json"] = (teams, teams_url)
+    for path, (data, url) in documents.items():
+        write(path, data, url)
+    print(f"{series} {season}: {len(events)} rounds")
+
+
+def main() -> None:
+    for series, site in SITES.items():
+        season = results_season(OUT / series, NOW.year)
+        build(series, season, page(f"{site}/en/racing/{season}"))
+        upcoming = season + 1
+        try:
+            # One attempt: the hub answers an error until the calendar is published.
+            hub = read(f"{site}/en/racing/{upcoming}", HEADERS, timeout=30, attempts=1).decode("utf-8")
+            round_slugs(hub.replace('\\"', '"'), upcoming)
+        except RuntimeError as error:
+            print(f"{series} {upcoming}: calendar not published yet ({error})")
+            continue
+        try:
+            build(series, upcoming, hub.replace('\\"', '"'))
+        except Exception as error:  # noqa: BLE001 - the running season is already written
+            print(f"{series} {upcoming}: next season not imported ({error})", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    build("f2")
-    build("f3")
+    main()

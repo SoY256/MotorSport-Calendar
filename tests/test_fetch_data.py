@@ -56,6 +56,42 @@ class AdapterTests(unittest.TestCase):
         payload = {"MRData": {"StandingsTable": {"StandingsLists": [{"DriverStandings": [raw, raw]}]}}}
         self.assertEqual(2, len(adapt_standings(payload, "drivers")))
 
+    def test_season_without_a_standings_table_is_empty_only_before_its_first_race(self):
+        payload = {"MRData": {"StandingsTable": {"StandingsLists": []}}}
+        self.assertEqual([], adapt_standings(payload, "drivers", allow_empty=True))
+        with self.assertRaises(DataValidationError):
+            adapt_standings(payload, "drivers")
+
+    def test_opening_weekend_publishes_practice_before_any_standings_exist(self):
+        class Client:
+            def get(self, url):
+                if "/schedules/" in url:
+                    return schedule_payload()
+                if "/results/" in url:
+                    code = url.rstrip("/").rsplit("/", 1)[1]
+                    if code != "FP1":
+                        raise RuntimeError("HTTP Error 404: Not Found")
+                    return {"data": {"code": "FP1", "title": "Practice 1", "timestamp": "2026-03-06T01:30:00Z",
+                                     "results": [{"position": 1, "driver": {"id": "driver"}, "team": {"name": "Team"}}]}}
+                return {"MRData": {"StandingsTable": {"StandingsLists": []}}}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch("scripts.fetch_data.official_f1_portraits", return_value={}):
+                build(Client(), root, 2026)
+            season = root / "f1" / "2026"
+            self.assertEqual([], json.loads((season / "standings_drivers.json").read_text())["data"])
+            event = json.loads((season / "events" / "01-australian-grand-prix.json").read_text())
+            self.assertEqual(["FP1"], [session["type"] for session in event["data"]["sessions"]])
+
+            race = season / "events" / "01-australian-grand-prix.json"
+            race.write_text(json.dumps({"data": {"eventId": "round_1", "sessions": [
+                {"type": "R", "results": [{"position": 1}], "classificationStatus": "official"},
+            ]}}), encoding="utf-8")
+            with patch("scripts.fetch_data.official_f1_portraits", return_value={}), \
+                    self.assertRaises(DataValidationError):
+                build(Client(), root, 2026)
+
     def test_failed_build_preserves_previous_data(self):
         class FailingClient:
             def get(self, _url):

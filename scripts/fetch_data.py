@@ -159,9 +159,13 @@ def adapt_result(payload: dict[str, Any]) -> dict[str, Any]:
             "startTimeUtc": utc_timestamp(data.get("timestamp")), "results": results}
 
 
-def adapt_standings(payload: dict[str, Any], kind: str) -> list[dict[str, Any]]:
+def adapt_standings(payload: dict[str, Any], kind: str, allow_empty: bool = False) -> list[dict[str, Any]]:
+    """Standings rows; ``allow_empty`` accepts a season without any table yet
+    (Jolpica lists none until the season's first race)."""
     try:
         lists = payload["MRData"]["StandingsTable"]["StandingsLists"]
+        if not lists and allow_empty:
+            return []
         raw_items = lists[0]["DriverStandings" if kind == "drivers" else "ConstructorStandings"]
     except (KeyError, IndexError, TypeError) as error:
         raise DataValidationError(f"Invalid {kind} standings response") from error
@@ -267,12 +271,18 @@ def build(client: JsonClient, output: Path, year: int) -> None:
         write_json(season_dir / "events" / filename,
                    document({"eventId": event["id"], "sessions": session_results}, updated, schedule_url))
     portraits = official_f1_portraits()
+    raced = any(
+        session.get("results")
+        for sessions in results_by_event.values()
+        for session in sessions
+        if session.get("type") in ("R", "SPRINT")
+    )
     for kind, endpoint, filename in (
         ("drivers", "driverstandings", "standings_drivers.json"),
         ("teams", "constructorstandings", "standings_teams.json"),
     ):
         url = f"{API_ROOT}/ergast/f1/{year}/{endpoint}.json"
-        standings = adapt_standings(client.get(url), kind)
+        standings = adapt_standings(client.get(url), kind, allow_empty=not raced)
         if kind == "drivers":
             for driver in standings:
                 driver["imageUrl"] = portraits.get(

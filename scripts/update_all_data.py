@@ -15,14 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from fetch_gt3_results import SERIES as GT3_SERIES  # noqa: E402
-from seasons import current_season, results_season, season_dirs, season_started  # noqa: E402
-from standings_progress import file_progress, mark_pending_standings  # noqa: E402
+from seasons import current_season, results_season, season_dirs  # noqa: E402
+from standings_progress import file_progress, mark_pending_standings, standings_overdue  # noqa: E402
 from result_status import no_classification  # noqa: E402
 
 SERIES = ("f1", "f2", "f3", "imsa", "indycar", "indynxt", "wec", *GT3_SERIES)
 
 
-DEFAULT_SEASON = 2026
+# Fallback for a series without any season folder yet.
+DEFAULT_SEASON = datetime.now(timezone.utc).year
 
 
 def run(script: str, env: dict[str, str], *args: str) -> None:
@@ -90,13 +91,13 @@ def validate(data_root: Path) -> None:
 
 def validate_season(data_root: Path, series: str, year: int, now: datetime) -> None:
     season = data_root / series / str(year)
-    started = season_started(data_root / series, year, now)
     for name in ("calendar.json", "standings_drivers.json", "standings_teams.json"):
         document = json.loads((season / name).read_text(encoding="utf-8"))
         if document.get("schemaVersion") != 1 or not isinstance(document.get("data"), list):
             raise RuntimeError(f"Invalid {series}/{year}/{name}")
-        # A season that has not started yet has no standings.
-        if name.startswith("standings_") and not document["data"] and started:
+        # A season has no standings until its first race has been classified
+        # (practice and qualifying of the opening round are published before).
+        if name.startswith("standings_") and not document["data"] and standings_overdue(season, now):
             raise RuntimeError(f"Empty {series}/{year}/{name}")
     calendar = json.loads((season / "calendar.json").read_text(encoding="utf-8"))["data"]
     if not calendar:

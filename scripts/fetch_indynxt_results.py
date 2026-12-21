@@ -1,4 +1,7 @@
-"""Store completed 2026 INDY NXT classifications from the official API."""
+"""Store completed INDY NXT classifications from the official API.
+
+The season is the latest one that has started (``seasons.results_season``).
+"""
 
 from __future__ import annotations
 
@@ -7,7 +10,8 @@ import os
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fetch_indycar_results import ROOT, display_lap_time, get, matched_official_events, slug
+from fetch_indycar_results import ROOT, completed_events, display_lap_time, get, matched_official_events, slug
+from seasons import results_season
 
 API = "https://www.indynxt.com/api/results"
 SERIES_ID = "09341e09-3216-4f89-a45f-db697d72ee13"
@@ -27,12 +31,11 @@ TEAM_COLORS = {"hmd-motorsports": "#202A44", "andretti-global": "#E31B23", "abel
 
 def main() -> None:
     data_root = Path(os.environ.get("MOTORSPORT_DATA_ROOT", ROOT / "assets" / "data"))
-    root = data_root / "indynxt" / "2026"
+    season = results_season(data_root / "indynxt", datetime.now(timezone.utc).year)
+    root = data_root / "indynxt" / str(season)
     calendar_path = root / "calendar.json"
     calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))
-    official = get(f"{API}/SeasonDropDown?id={SERIES_ID}")
-    season = next(item for item in official if item["Year"] == "2026")
-    completed = list(reversed(season["Events"]))
+    completed = completed_events(API, SERIES_ID, season)
     events = calendar_doc["data"]
     updated = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     entrant_points: dict[str, float] = {}
@@ -42,7 +45,8 @@ def main() -> None:
         timed = [row for row in details.get("records", []) if row.get("BestLapTime")]
         if timed:
             fastest = min(timed, key=lambda row: row["BestLapTime"])
-            event["circuit"]["lapRecord"] = f"{display_lap_time(fastest['BestLapTime'])} • {fastest['DriverName']} (2026)"
+            event["circuit"]["lapRecord"] = (
+                f"{display_lap_time(fastest['BestLapTime'])} • {fastest['DriverName']} ({season})")
         rows = []
         for raw in details.get("records", []):
             team = raw.get("TeamName") or ""
@@ -65,7 +69,8 @@ def main() -> None:
         (root / event["resultsPath"]).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     calendar_doc["lastSuccessfulUpdate"] = updated
     calendar_path.write_text(json.dumps(calendar_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    point_summary = get(f"{API}/YearPointSummary?year=2026&id={SERIES_ID}")
+    point_summary_url = f"{API}/YearPointSummary?year={season}&id={SERIES_ID}"
+    point_summary = get(point_summary_url)
     drivers = []
     for raw in point_summary.get("DriverList", []):
         name = raw.get("DriverName") or "Unknown"
@@ -77,7 +82,7 @@ def main() -> None:
                         "teamNames": [team_names[driver_teams[name]]] if name in driver_teams else [],
                         "teamColors": [TEAM_COLORS.get(driver_teams[name], "#607D8B")] if name in driver_teams else []})
     driver_doc = {"schemaVersion": 1, "lastSuccessfulUpdate": updated,
-                  "source": {"name": "official-indynxt", "url": f"{API}/YearPointSummary?year=2026&id={SERIES_ID}"}, "data": drivers}
+                  "source": {"name": "official-indynxt", "url": point_summary_url}, "data": drivers}
     (root / "standings_drivers.json").write_text(json.dumps(driver_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     teams = [{"position": position, "points": points, "wins": 0, "id": team_id,
               "name": team_names.get(team_id, team_id.replace("-", " ").title()), "color": TEAM_COLORS.get(team_id, "#607D8B"), "nationality": None}

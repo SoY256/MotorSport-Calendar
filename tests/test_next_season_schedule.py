@@ -6,9 +6,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fetch_next_season as next_season
 import fetch_imsa_results as imsa_results
+import fetch_indycar_results as indycar_results
+from test_check_schedules import indy_card, indy_page
 
 
 class ImsaNextSeasonTests(unittest.TestCase):
@@ -112,6 +115,112 @@ class ImsaResultSeasonTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 imsa_results.result_url("01_Daytona")
             fetch.assert_called_once_with(f"{imsa_results.BASE}?season=27_2027&evvent=01_Daytona")
+
+
+class IndyNextSeasonTests(unittest.TestCase):
+    PREVIOUS = [
+        ("Long Beach", "long-beach-street-circuit", "Long Beach Street Circuit", "Long Beach"),
+        ("IMS Road", "indianapolis-motor-speedway-road-course", "Indianapolis Motor Speedway Road Course",
+         "Indianapolis"),
+        ("Indianapolis 500", "indianapolis-motor-speedway", "Indianapolis Motor Speedway", "Indianapolis"),
+        ("Detroit", "detroit-street-circuit", "Detroit Street Circuit", "Detroit"),
+        ("Milwaukee 1", "milwaukee-mile", "Milwaukee Mile", "West Allis"),
+        ("Milwaukee 2", "milwaukee-mile", "Milwaukee Mile", "West Allis"),
+    ]
+    CARDS = [
+        ("/Schedule/2027/Long-Beach", "Apr 18", "5:30 PM ET", "Acura Grand Prix of Long Beach", "Streets of Long Beach",
+         "Long Beach, California"),
+        ("/Schedule/2027/Kansas", "May 8", "TBD", "Kansas Speedway", "Kansas Speedway", "Kansas City, Kansas"),
+        ("/Schedule/2027/Indianapolis", "May 15", "2:00 PM ET", "Sonsio Grand Prix", "IMS Road Course",
+         "Indianapolis, Indiana"),
+        ("/Schedule/2027/Indianapolis-500", "May 30", "10:00 AM ET", "111th Running of the Indianapolis 500",
+         "Indianapolis Motor Speedway", "Indianapolis, Indiana"),
+        ("/Schedule/2027/Detroit", "Jun 6", "12:30 PM ET", "Chevrolet Detroit Grand Prix", "Streets of Detroit",
+         "Detroit, Michigan"),
+        ("/Schedule/2027/Barcelona", "Jul 18", "11:00 AM ET", "Circuit de Barcelona-Catalunya",
+         "Circuit de Barcelona-Catalunya", "Barcelona, Spain"),
+        ("/Schedule/2027/Milwaukee-Race1", "Aug 28", "3:30 PM ET", "Snap-on INDYCAR Weekend Race 1", "Milwaukee Mile",
+         "West Allis, Wisconsin"),
+        ("/Schedule/2027/Milwaukee-Race2", "Aug 29", "1:00 PM ET", "Snap-on INDYCAR Weekend Race 2", "Milwaukee Mile",
+         "West Allis, Wisconsin"),
+        ("/Schedule/2027/Indianapolis-Streets", "Sep 12", "1:00 PM ET", "Grand Prix of Indianapolis",
+         "Streets of Indianapolis", "Indianapolis, Indiana"),
+    ]
+
+    def previous(self):
+        return [{"name": name, "circuit": {"id": circuit_id, "name": circuit, "locality": city,
+                                           "country": "United States", "countryCode": "USA"}}
+                for name, circuit_id, circuit, city in self.PREVIOUS]
+
+    def build(self, cards=None):
+        page = indy_page(2027, [indy_card(*card) for card in (self.CARDS if cards is None else cards)])
+        with patch.object(next_season, "fetch_page", return_value=page) as fetch:
+            events = next_season.BUILDERS["indycar"](2027, self.previous())
+        fetch.assert_called_once_with("https://www.indycar.com/Schedule?year=2027")
+        return events
+
+    def test_official_schedule_keeps_our_venue_names_and_names_new_venues(self):
+        events = self.build()
+        self.assertEqual(
+            [(event["name"], event["circuit"]["id"], event["sessions"][0]["startTimeUtc"]) for event in events],
+            [("Long Beach", "long-beach-street-circuit", "2027-04-18T21:30:00Z"),
+             ("Kansas", "kansas-speedway", "2027-05-08T16:00:00Z"),
+             ("IMS Road", "indianapolis-motor-speedway-road-course", "2027-05-15T18:00:00Z"),
+             ("Indianapolis 500", "indianapolis-motor-speedway", "2027-05-30T14:00:00Z"),
+             ("Detroit", "detroit-street-circuit", "2027-06-06T16:30:00Z"),
+             ("Barcelona", "circuit-de-barcelona-catalunya", "2027-07-18T15:00:00Z"),
+             ("Milwaukee Race 1", "milwaukee-mile", "2027-08-28T19:30:00Z"),
+             ("Milwaukee Race 2", "milwaukee-mile", "2027-08-29T17:00:00Z"),
+             # Another venue in a known city is not mistaken for one we know.
+             ("Indianapolis Streets", "streets-of-indianapolis", "2027-09-12T17:00:00Z")],
+        )
+        kansas, barcelona = events[1], events[5]
+        self.assertEqual(kansas["circuit"], {"id": "kansas-speedway", "name": "Kansas Speedway",
+                                             "locality": "Kansas City", "country": "United States",
+                                             "countryCode": "USA"})
+        self.assertTrue(kansas["sessions"][0]["timeTbc"])
+        self.assertNotIn("timeTbc", events[0]["sessions"][0])
+        self.assertEqual((barcelona["circuit"]["country"], barcelona["circuit"]["countryCode"]), ("Spain", "ESP"))
+        self.assertEqual(kansas["url"], "https://www.indycar.com/Schedule/2027/Kansas")
+
+    def test_unannounced_or_partial_schedule_is_not_published(self):
+        self.assertEqual(self.build(self.CARDS[:7]), [])
+        with patch.object(next_season, "fetch_page", return_value=indy_page(2026, [indy_card(*self.CARDS[0])])):
+            self.assertEqual(next_season.BUILDERS["indynxt"](2027, []), [])
+
+    def test_venue_in_an_unknown_country_fails_instead_of_guessing(self):
+        cards = self.CARDS[:8] + [("/Schedule/2027/Atlantis", "Oct 3", "1:00 PM ET", "Atlantis", "Atlantis Ring",
+                                    "Poseidonia, Atlantis")]
+        with self.assertRaisesRegex(next_season.ParseError, "unknown country 'Atlantis'"):
+            self.build(cards)
+
+
+class IndyResultSeasonTests(unittest.TestCase):
+    def test_a_started_season_without_official_results_writes_empty_standings(self):
+        def get(url):
+            if "SeasonDropDown" in url:
+                return [{"Year": "2026", "Events": [{"EventName": "Old"}]}]
+            self.assertIn("year=2027", url)
+            return {"DriverList": []}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for season, start in ((2026, "2026-03-01T17:00:00Z"), (2027, "2026-12-01T17:00:00Z")):
+                folder = root / "indycar" / str(season)
+                (folder / "events").mkdir(parents=True)
+                (folder / "calendar.json").write_text(json.dumps({"data": [{
+                    "id": f"indycar-{season}-1", "name": "St. Petersburg", "resultsPath": "events/01.json",
+                    "circuit": {"name": "Streets of St. Petersburg"},
+                    "sessions": [{"type": "R", "startTimeUtc": start}]}]}), encoding="utf-8")
+                (folder / "events" / "01.json").write_text(json.dumps({"data": {
+                    "eventId": f"indycar-{season}-1", "sessions": []}}), encoding="utf-8")
+            with patch.dict("os.environ", {"MOTORSPORT_DATA_ROOT": str(root)}), \
+                    patch.object(indycar_results, "get", side_effect=get):
+                indycar_results.main()
+            for name in ("standings_drivers.json", "standings_teams.json"):
+                document = json.loads((root / "indycar" / "2027" / name).read_text(encoding="utf-8"))
+                self.assertEqual(document["data"], [])
+            self.assertFalse((root / "indycar" / "2026" / "standings_drivers.json").exists())
 
 
 if __name__ == "__main__":

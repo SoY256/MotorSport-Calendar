@@ -136,7 +136,7 @@ def deduplicate_standings(entries: list[dict], kind: str) -> list[dict]:
 def main() -> None:
     global SEASON
     data_root = Path(os.environ.get("MOTORSPORT_DATA_ROOT", ROOT / "assets" / "data"))
-    SEASON = results_season(data_root / "imsa", 2026)
+    SEASON = results_season(data_root / "imsa", datetime.now(timezone.utc).year)
     root = data_root / "imsa" / str(SEASON)
     calendar_path = root / "calendar.json"
     calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))

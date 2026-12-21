@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import sys
 from collections import Counter
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
@@ -327,7 +328,7 @@ def official_standings(root: Path) -> None:
 
 def main(live: bool = False) -> None:
     # The latest season that has started (the next one only has a calendar).
-    year = results_season(DATA / "f1", 2026)
+    year = results_season(DATA / "f1", datetime.now(timezone.utc).year)
     root = DATA / "f1" / str(year)
     calendar = json.loads((root / "calendar.json").read_text(encoding="utf-8"))["data"]
     pages = race_pages(year)
