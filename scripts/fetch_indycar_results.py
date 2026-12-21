@@ -9,12 +9,14 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from check_schedules import INDY_SCHEDULE_URLS, fetch_page, indy_races, venue_key
 from http_retry import read
-from seasons import results_season
+from seasons import parse_time, results_season
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://www.indycar.com/api/results"
@@ -68,6 +70,59 @@ def calendar_race_number(event: dict) -> int | None:
     """``"Barber Race 2"`` and ``"Milwaukee 2"`` are second races of a weekend."""
     found = re.search(r"\s([1-9])$", event["name"])
     return int(found.group(1)) if found else None
+
+
+SCHEDULE_PAIRING_WINDOW = timedelta(days=10)
+
+
+def schedule_race_number(text: str) -> int | None:
+    """Race number in an official schedule link or title ("Milwaukee-Race1", "... Race 2")."""
+    found = re.search(r"Race\s*-?\s*([1-9])\b", text, re.I)
+    return int(found.group(1)) if found else None
+
+
+def sync_race_times(series: str, season: int, events: list[dict]) -> None:
+    """Race times from the official schedule, so the calendar follows a time
+    change or postponement announced after it was published.
+
+    Our events are paired with official races at the same city (and with the
+    same race number at a doubleheader) by the closest start; an event without
+    a counterpart keeps its time. An unavailable schedule never blocks results.
+    """
+    try:
+        races = indy_races(fetch_page(INDY_SCHEDULE_URLS[series].format(season=season)), season)
+    except Exception as error:  # noqa: BLE001 - results matter more than a time refresh
+        print(f"{series} {season}: official schedule unavailable, race times kept ({error})", file=sys.stderr)
+        return
+    candidates = []
+    for mine, event in enumerate(events):
+        if event.get("cancelled") or not event.get("sessions"):
+            continue
+        ours = parse_time(event["sessions"][-1]["startTimeUtc"])
+        city = venue_key(event["circuit"].get("locality", ""))
+        number = calendar_race_number(event)
+        for theirs, race in enumerate(races):
+            official_number = schedule_race_number(race.url) or schedule_race_number(race.title)
+            same_race = number is None or official_number is None or number == official_number
+            gap = abs(race.start - ours)
+            if city == venue_key(race.city) and same_race and gap <= SCHEDULE_PAIRING_WINDOW:
+                candidates.append((gap, mine, theirs))
+    paired_events: set[int] = set()
+    paired_races: set[int] = set()
+    for _gap, mine, theirs in sorted(candidates):
+        if mine in paired_events or theirs in paired_races:
+            continue
+        paired_events.add(mine)
+        paired_races.add(theirs)
+        session, race = events[mine]["sessions"][-1], races[theirs]
+        start = race.start.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if session["startTimeUtc"] != start:
+            print(f"{series} {events[mine]['name']}: official race start {start} (was {session['startTimeUtc']})")
+        session["startTimeUtc"] = start
+        if race.time_tbc:
+            session["timeTbc"] = True
+        else:
+            session.pop("timeTbc", None)
 
 
 def session_date(details: dict) -> date:
@@ -133,6 +188,7 @@ def main() -> None:
     calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))
     completed = completed_events(API, SERIES_ID, season)
     events = calendar_doc["data"]
+    sync_race_times("indycar", season, events)
     updated = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     driver_teams: dict[str, str] = {}
     for event, race, details in matched_official_events(API, events, completed):

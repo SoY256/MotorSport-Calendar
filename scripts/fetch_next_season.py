@@ -24,14 +24,18 @@ from urllib.parse import urljoin
 from fetch_data import slugify, write_json
 from fetch_wec_results import RACE_PAGE_ALIASES, official_timetable
 from check_schedules import (
-    COUNTRY_CODES, SOURCES, IndyRace, ParseError, SeasonNotShown, circuit_key, fetch_page, imsa_event_cards,
-    indy_races, page_text, parse_wec, venue_key,
+    COUNTRY_CODES, IMSA_WIKIPEDIA_URL, SOURCES, IndyRace, ParseError, SeasonNotShown, circuit_key, fetch_page,
+    imsa_event_cards, imsa_wikipedia_schedule, indy_races, page_text, parse_wec, unavailable, venue_key,
 )
 from http_retry import read
 from seasons import results_season
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "official-next-season-calendar"
+# A calendar taken from the Wikipedia backup while the organiser's page is
+# blocked; this importer still manages (and later replaces) it.
+BACKUP_SOURCE = "wikipedia-next-season-calendar"
+IMSA_WIKIPEDIA_ARTICLE = "https://en.wikipedia.org/wiki/{season}_IMSA_SportsCar_Championship"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SecarCalendar/1.0; +https://github.com/SoY256/MotorSport-Calendar)"}
 
 F1_SESSION_TYPES = {
@@ -82,8 +86,8 @@ def iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def document(data, url: str, updated: str) -> dict:
-    return {"schemaVersion": 1, "lastSuccessfulUpdate": updated, "source": {"name": SOURCE, "url": url}, "data": data}
+def document(data, url: str, updated: str, source: str = SOURCE) -> dict:
+    return {"schemaVersion": 1, "lastSuccessfulUpdate": updated, "source": {"name": source, "url": url}, "data": data}
 
 
 def managed_by_us(folder: Path) -> bool:
@@ -92,7 +96,7 @@ def managed_by_us(folder: Path) -> bool:
     if not calendar.is_file():
         return True
     try:
-        return json.loads(calendar.read_text(encoding="utf-8"))["source"]["name"] == SOURCE
+        return json.loads(calendar.read_text(encoding="utf-8"))["source"]["name"] in (SOURCE, BACKUP_SOURCE)
     except (KeyError, ValueError):
         return False
 
@@ -219,6 +223,24 @@ def wec_calendar(season: int, previous: list[dict]) -> list[dict]:
     return sorted(events, key=lambda event: event["sessions"][-1]["startTimeUtc"])
 
 
+def imsa_event(season: int, race, minutes: int, previous: list[dict], url: str) -> dict:
+    known = next((event for event in previous if circuit_key(event) == race.key), None)
+    if known is None:
+        raise ParseError(f"IMSA {season}: unknown venue {race.key}")
+    # The source gives the weekend's last day. A 24-hour race starts the
+    # preceding day; the time remains explicitly unconfirmed.
+    day = race.date - timedelta(days=minutes // 1440)
+    return {
+        "name": known["name"],
+        "circuit": {key: known["circuit"][key] for key in ("id", "name", "locality", "country", "countryCode")},
+        "sessions": [{
+            "type": "R", "name": "Race", "startTimeUtc": f"{day.isoformat()}T12:00:00Z",
+            "cancelled": False, "timeTbc": True, "durationMinutes": minutes,
+        }],
+        "url": url,
+    }
+
+
 def imsa_calendar(season: int, previous: list[dict]) -> list[dict]:
     url = SOURCES["imsa"].url.format(season=season)
     cards = imsa_event_cards(fetch_page(url), season)
@@ -226,9 +248,6 @@ def imsa_calendar(season: int, previous: list[dict]) -> list[dict]:
         raise ParseError(f"IMSA {season}: incomplete WeatherTech calendar")
     events = []
     for race, article in cards:
-        known = next((event for event in previous if circuit_key(event) == race.key), None)
-        if known is None:
-            raise ParseError(f"IMSA {season}: unknown venue {race.key}")
         duration = re.search(r'href="#imsa-time-rush".*?</svg>(.*?)</span>', article, re.S)
         length = re.fullmatch(
             r"(?:(\d+)\s*HRS?)?(?:\s*(\d+)\s*MIN)?",
@@ -238,18 +257,30 @@ def imsa_calendar(season: int, previous: list[dict]) -> list[dict]:
         link = re.search(r'href="(/events/[^"?]+)\?[^"]*\bseries=weathertech\b', article)
         if not minutes or link is None:
             raise ParseError(f"IMSA {season}: missing race duration or event link for {race.name}")
-        # The card gives the weekend's last day. A 24-hour race starts the
-        # preceding day; the time remains explicitly unconfirmed.
-        day = race.date - timedelta(days=minutes // 1440)
-        events.append({
-            "name": known["name"],
-            "circuit": {key: known["circuit"][key] for key in ("id", "name", "locality", "country", "countryCode")},
-            "sessions": [{
-                "type": "R", "name": "Race", "startTimeUtc": f"{day.isoformat()}T12:00:00Z",
-                "cancelled": False, "timeTbc": True, "durationMinutes": minutes,
-            }],
-            "url": "https://www.imsa.com" + link.group(1),
-        })
+        events.append(imsa_event(season, race, minutes, previous, "https://www.imsa.com" + link.group(1)))
+    return events
+
+
+def race_minutes(text: str) -> int:
+    """Race length from text such as "24 hours" or "1 hour, 40 minutes"."""
+    hours = re.search(r"(\d+)\s*(?:hours?|hrs?)\b", text, re.I)
+    minutes = re.search(r"(\d+)\s*(?:minutes?|mins?)\b", text, re.I)
+    return (int(hours.group(1)) * 60 if hours else 0) + (int(minutes.group(1)) if minutes else 0)
+
+
+def imsa_calendar_from_wikipedia(season: int, previous: list[dict]) -> list[dict]:
+    """While imsa.com blocks GitHub's runners: race days and lengths from the
+    Wikipedia season article (unofficial, published with its source; the
+    official page replaces it as soon as it can be read)."""
+    races = imsa_wikipedia_schedule(fetch_page(IMSA_WIKIPEDIA_URL.format(season=season)), season)
+    if len(races) < 8:
+        raise ParseError(f"IMSA {season}: incomplete calendar on Wikipedia")
+    events = []
+    for race, length in races:
+        minutes = race_minutes(length)
+        if not minutes:
+            raise ParseError(f"IMSA {season}: missing race length for {race.name}")
+        events.append(imsa_event(season, race, minutes, previous, IMSA_WIKIPEDIA_ARTICLE.format(season=season)))
     return events
 
 
@@ -340,11 +371,23 @@ BUILDERS = {
     "indycar": lambda season, previous: indy_calendar("indycar", season, previous),
     "indynxt": lambda season, previous: indy_calendar("indynxt", season, previous),
 }
+# Used only while the organiser's page is unreachable or blocked and no
+# official calendar of that season has been published yet.
+BACKUP_BUILDERS = {"imsa": imsa_calendar_from_wikipedia}
+
+
+def official_calendar(folder: Path) -> bool:
+    try:
+        return json.loads((folder / "calendar.json").read_text(encoding="utf-8"))["source"]["name"] == SOURCE
+    except (FileNotFoundError, KeyError, ValueError):
+        return False
 
 
 def publish(series: str, season: int, events: list[dict], data_root: Path) -> None:
     folder = data_root / series / str(season)
     updated = iso(datetime.now(timezone.utc))
+    first_url = events[0]["url"]
+    source = BACKUP_SOURCE if "wikipedia.org" in first_url else SOURCE
     calendar = []
     for round_number, event in enumerate(events, start=1):
         event_id = f"{series}-{season}-{round_number}"
@@ -356,17 +399,22 @@ def publish(series: str, season: int, events: list[dict], data_root: Path) -> No
         })
         result = folder / results_path
         if not result.is_file():
-            write_json(result, document({"eventId": event_id, "sessions": []}, event["url"], updated))
+            write_json(result, document({"eventId": event_id, "sessions": []}, event["url"], updated, source))
     for stale in (folder / "events").glob("*.json"):
         if stale.relative_to(folder).as_posix() not in {event["resultsPath"] for event in calendar}:
             stale.unlink()
-    calendar_url = (SOURCES[series].url.format(season=season) if series in ("imsa", "indycar", "indynxt")
-                    else events[0]["url"].rsplit("/", 1)[0])
-    write_json(folder / "calendar.json", document(calendar, calendar_url, updated))
+    if source == BACKUP_SOURCE:
+        calendar_url = first_url
+    elif series in ("imsa", "indycar", "indynxt"):
+        calendar_url = SOURCES[series].url.format(season=season)
+    else:
+        calendar_url = first_url.rsplit("/", 1)[0]
+    write_json(folder / "calendar.json", document(calendar, calendar_url, updated, source))
     for name in ("standings_drivers.json", "standings_teams.json"):
         if not (folder / name).is_file():
-            write_json(folder / name, document([], events[0]["url"], updated))
-    print(f"{series} {season}: {len(calendar)} rounds (next season)")
+            write_json(folder / name, document([], first_url, updated, source))
+    print(f"{series} {season}: {len(calendar)} rounds (next season"
+          + (", from Wikipedia while the official page is blocked)" if source == BACKUP_SOURCE else ")"))
 
 
 def main() -> int:
@@ -383,8 +431,16 @@ def main() -> int:
         try:
             events = builder(season, previous)
         except Exception as error:  # an unpublished or unreachable calendar is not an error
-            print(f"{series} {season}: next season unavailable ({error})", file=sys.stderr)
-            continue
+            backup = BACKUP_BUILDERS.get(series)
+            if backup is None or not unavailable(error) or official_calendar(folder):
+                print(f"{series} {season}: next season unavailable ({error})", file=sys.stderr)
+                continue
+            try:
+                events = backup(season, previous)
+            except Exception as backup_error:  # noqa: BLE001 - not on the backup either
+                print(f"{series} {season}: next season unavailable ({error}; backup: {backup_error})",
+                      file=sys.stderr)
+                continue
         if events:
             publish(series, season, events, data_root)
         else:

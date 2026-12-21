@@ -10,7 +10,9 @@ import os
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fetch_indycar_results import ROOT, completed_events, display_lap_time, get, matched_official_events, slug
+from fetch_indycar_results import (
+    ROOT, completed_events, display_lap_time, get, matched_official_events, slug, sync_race_times,
+)
 from seasons import results_season
 
 API = "https://www.indynxt.com/api/results"
@@ -37,6 +39,7 @@ def main() -> None:
     calendar_doc = json.loads(calendar_path.read_text(encoding="utf-8"))
     completed = completed_events(API, SERIES_ID, season)
     events = calendar_doc["data"]
+    sync_race_times("indynxt", season, events)
     updated = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     entrant_points: dict[str, float] = {}
     driver_teams: dict[str, str] = {}

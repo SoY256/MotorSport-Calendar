@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -196,6 +197,40 @@ class IndyNextSeasonTests(unittest.TestCase):
 
 
 class IndyResultSeasonTests(unittest.TestCase):
+    def test_race_times_follow_the_official_schedule(self):
+        def event(name, city, start):
+            return {"name": name, "circuit": {"locality": city}, "sessions": [{"type": "R", "startTimeUtc": start}]}
+
+        events = [
+            event("Nashville", "Lebanon", "2026-07-19T19:00:00Z"),
+            event("Milwaukee 1", "West Allis", "2026-08-29T18:30:00Z"),
+            event("Milwaukee 2", "West Allis", "2026-08-30T17:00:00Z"),
+            event("Laguna Seca", "Monterey", "2026-09-06T18:30:00Z"),
+        ]
+        events[3]["sessions"][0]["timeTbc"] = True
+        page = indy_page(2026, [
+            # Postponed to Monday; race 1 run after race 2 on Sunday.
+            indy_card("/Schedule/2026/Nashville", "Jul 20", "3:00 PM ET", "Music City Grand Prix",
+                      "Nashville Superspeedway", "Lebanon, Tennessee"),
+            indy_card("/Schedule/2026/Milwaukee-Race2", "Aug 30", "1:00 PM ET", "Milwaukee Mile 250",
+                      "Milwaukee Mile", "West Allis, Wisconsin"),
+            indy_card("/Schedule/2026/Milwaukee-Race1", "Aug 30", "6:00 PM ET", "Makers and Fixers 250",
+                      "Milwaukee Mile", "West Allis, Wisconsin"),
+            indy_card("/Schedule/2026/Laguna-Seca", "Sep 6", "2:30 PM ET", "Grand Prix of Monterey",
+                      "WeatherTech Raceway Laguna Seca", "Monterey, California"),
+        ])
+        with patch.object(indycar_results, "fetch_page", return_value=page), patch("sys.stdout"):
+            indycar_results.sync_race_times("indycar", 2026, events)
+        self.assertEqual([item["sessions"][0]["startTimeUtc"] for item in events],
+                         ["2026-07-20T19:00:00Z", "2026-08-30T22:00:00Z", "2026-08-30T17:00:00Z",
+                          "2026-09-06T18:30:00Z"])
+        self.assertNotIn("timeTbc", events[3]["sessions"][0])
+
+        with patch.object(indycar_results, "fetch_page", side_effect=RuntimeError("HTTP Error 503")), \
+                patch("sys.stderr"):
+            indycar_results.sync_race_times("indycar", 2026, events)
+        self.assertEqual(events[0]["sessions"][0]["startTimeUtc"], "2026-07-20T19:00:00Z")
+
     def test_a_started_season_without_official_results_writes_empty_standings(self):
         def get(url):
             if "SeasonDropDown" in url:
@@ -215,12 +250,86 @@ class IndyResultSeasonTests(unittest.TestCase):
                 (folder / "events" / "01.json").write_text(json.dumps({"data": {
                     "eventId": f"indycar-{season}-1", "sessions": []}}), encoding="utf-8")
             with patch.dict("os.environ", {"MOTORSPORT_DATA_ROOT": str(root)}), \
-                    patch.object(indycar_results, "get", side_effect=get):
+                    patch.object(indycar_results, "get", side_effect=get), \
+                    patch.object(indycar_results, "fetch_page", side_effect=RuntimeError("schedule offline")):
                 indycar_results.main()
             for name in ("standings_drivers.json", "standings_teams.json"):
                 document = json.loads((root / "indycar" / "2027" / name).read_text(encoding="utf-8"))
                 self.assertEqual(document["data"], [])
             self.assertFalse((root / "indycar" / "2026" / "standings_drivers.json").exists())
+
+
+class ImsaWikipediaBackupTests(unittest.TestCase):
+    VENUES = [
+        ("Daytona International Speedway", "January 30/31", "24 hours"),
+        ("Sebring International Raceway", "March 20", "12 hours"),
+        ("Long Beach Street Circuit", "April 17", "1 hour, 40 minutes"),
+        ("WeatherTech Raceway Laguna Seca", "May 2", "2 hours, 40 minutes"),
+        ("Detroit Street Circuit", "June 5", "1 hour, 40 minutes"),
+        ("Watkins Glen International", "June 27", "6 hours"),
+        ("Road America", "August 8", "6 hours"),
+        ("Michelin Raceway Road Atlanta", "October 9", "10 hours"),
+    ]
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        previous = [{"name": f"Race at {venue}", "circuit": {
+            "id": f"venue-{index}", "name": venue, "locality": "City", "country": "United States",
+            "countryCode": "USA"}, "sessions": [{"type": "R", "startTimeUtc": "2026-03-01T12:00:00Z"}]}
+            for index, (venue, _day, _length) in enumerate(self.VENUES, 1)]
+        self.write(2026, {"source": {"name": "official-imsa"}, "data": previous})
+        rows = "".join(
+            f"<tr><th>{index}</th><td>Race {index}</td><td>{length}</td><td>All</td><td>{venue}</td>"
+            f"<td>City</td><td>{day}</td></tr>" for index, (venue, day, length) in enumerate(self.VENUES, 1))
+        self.wikipedia = json.dumps({"parse": {"title": "2027 IMSA SportsCar Championship", "text": (
+            '<div class="mw-heading mw-heading2"><h2 id="Schedule">Schedule</h2></div><table class="wikitable">'
+            "<tbody><tr><th>Rnd.</th><th>Race</th><th>Length</th><th>Classes</th><th>Circuit</th>"
+            f"<th>Location</th><th>Date</th></tr>{rows}</tbody></table>")}})
+
+    def write(self, season, document):
+        path = self.root / "imsa" / str(season) / "calendar.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(document), encoding="utf-8")
+
+    def run_importer(self):
+        def fetch(url):
+            if url.startswith("https://en.wikipedia.org/"):
+                return self.wikipedia
+            raise RuntimeError(f"Failed to fetch {url}") from HTTPError(url, 403, "Forbidden", None, None)
+
+        with patch.dict("os.environ", {"MOTORSPORT_DATA_ROOT": str(self.root)}), \
+                patch.dict(next_season.BUILDERS, {"imsa": next_season.imsa_calendar}, clear=True), \
+                patch.object(next_season, "fetch_page", side_effect=fetch), \
+                patch("sys.stdout"), patch("sys.stderr"):
+            next_season.main()
+        return json.loads((self.root / "imsa" / "2027" / "calendar.json").read_text(encoding="utf-8"))
+
+    def test_blocked_official_page_publishes_the_calendar_from_wikipedia(self):
+        calendar = self.run_importer()
+        self.assertEqual(calendar["source"], {"name": next_season.BACKUP_SOURCE,
+                                              "url": "https://en.wikipedia.org/wiki/2027_IMSA_SportsCar_Championship"})
+        self.assertEqual(len(calendar["data"]), 8)
+        daytona, petit = calendar["data"][0], calendar["data"][-1]
+        self.assertEqual((daytona["name"], daytona["circuit"]["id"]), ("Race at Daytona International Speedway", "venue-1"))
+        # The 24-hour race starts the day before the weekend's last day.
+        self.assertEqual(daytona["sessions"], [{"type": "R", "name": "Race", "startTimeUtc": "2027-01-30T12:00:00Z",
+                                                "cancelled": False, "timeTbc": True, "durationMinutes": 1440}])
+        self.assertEqual((petit["sessions"][0]["startTimeUtc"], petit["sessions"][0]["durationMinutes"]),
+                         ("2027-10-09T12:00:00Z", 600))
+        self.assertTrue(next_season.managed_by_us(self.root / "imsa" / "2027"))
+
+    def test_an_official_calendar_is_never_replaced_by_the_backup(self):
+        official = {"source": {"name": next_season.SOURCE, "url": "https://www.imsa.com/2027/schedule"},
+                    "data": [{"name": "Official"}]}
+        self.write(2027, official)
+        self.assertEqual(self.run_importer(), official)
+
+    def test_race_lengths(self):
+        self.assertEqual([next_season.race_minutes(text) for text in
+                          ("24 hours", "1 hour, 40 minutes", "2 Hrs 40 Min", "100 minutes", "TBA")],
+                         [1440, 100, 160, 100, 0])
 
 
 if __name__ == "__main__":

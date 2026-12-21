@@ -329,6 +329,7 @@ WIKI_COLUMNS = {
     "race": {"race", "event", "racename"},
     "circuit": {"circuit", "track", "venue"},
     "date": {"date", "dates", "racedate"},
+    "length": {"length", "duration", "racelength"},
 }
 WIKI_MONTH = (r"January|February|March|April|May|June|July|August|September|October|November|December"
               r"|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec")
@@ -394,13 +395,14 @@ def wiki_race_day(text: str, season: int) -> date:
         raise ParseError(f"invalid Wikipedia race date {text!r}") from error
 
 
-def wiki_schedule_events(rows: list[tuple[bool, list[str]]], column: dict[str, int | None],
-                         season: int) -> list[OfficialEvent]:
+def wiki_schedule_races(rows: list[tuple[bool, list[str]]], column: dict[str, int | None],
+                        season: int) -> list[tuple[OfficialEvent, str]]:
+    """Championship races of a schedule table and the text of their Length cell."""
     def cell(cells: list[str], role: str) -> str:
         index = column[role]
         return cells[index] if index is not None and index < len(cells) else ""
 
-    events: dict[tuple[str, date], OfficialEvent] = {}
+    races: dict[tuple[str, date], tuple[OfficialEvent, str]] = {}
     for header, cells in rows:
         if header or (column["round"] is not None and not cell(cells, "round").isdigit()):
             continue  # headings, non-championship rounds and notes
@@ -412,17 +414,18 @@ def wiki_schedule_events(rows: list[tuple[bool, list[str]]], column: dict[str, i
         if not key:
             raise ParseError(f"Wikipedia schedule row has no circuit: {name}")
         day = wiki_race_day(when, season)
-        if (key, day) in events:
+        if (key, day) in races:
             raise ParseError(f"duplicate Wikipedia schedule entry for {key} on {day}")
-        events[key, day] = OfficialEvent(name, key, day)
-    if not events:
+        races[key, day] = (OfficialEvent(name, key, day), cell(cells, "length"))
+    if not races:
         raise ParseError("no races in the Wikipedia schedule table")
-    return sorted(events.values(), key=lambda item: item.date)
+    return sorted(races.values(), key=lambda item: item[0].date)
 
 
-def parse_imsa_wikipedia(document: str, season: int) -> list[OfficialEvent]:
-    """Race days from the Schedule table of the English Wikipedia season article
-    (MediaWiki parse API), keyed by circuit like the official schedule page."""
+def imsa_wikipedia_schedule(document: str, season: int) -> list[tuple[OfficialEvent, str]]:
+    """Races (keyed by circuit like the official schedule page) and their
+    length text from the Schedule table of the English Wikipedia season
+    article (MediaWiki parse API)."""
     try:
         payload = json.loads(document)
     except ValueError as error:
@@ -449,8 +452,13 @@ def parse_imsa_wikipedia(document: str, season: int) -> list[OfficialEvent]:
         column = {role: next((index for index, name in enumerate(names) if name in options), None)
                   for role, options in WIKI_COLUMNS.items()}
         if column["circuit"] is not None and column["date"] is not None:
-            return wiki_schedule_events(rows, column, season)
+            return wiki_schedule_races(rows, column, season)
     raise ParseError("Wikipedia Schedule section has no table with Circuit and Date columns")
+
+
+def parse_imsa_wikipedia(document: str, season: int) -> list[OfficialEvent]:
+    """Race days from the Wikipedia season article (see ``imsa_wikipedia_schedule``)."""
+    return [event for event, _length in imsa_wikipedia_schedule(document, season)]
 
 
 @dataclass(frozen=True)
@@ -736,8 +744,9 @@ class Report:
 
 # Series whose next-season calendar is imported automatically once announced:
 # scripts/fetch_next_season.py (F1, WEC, INDYCAR, INDY NXT) and
-# scripts/fetch_feeder_data.py (F2, F3). IMSA is checked: imsa.com blocks
-# GitHub's runners, so its announcement is also detected from the backups.
+# scripts/fetch_feeder_data.py (F2, F3). IMSA stays checked: its importer
+# accepts only known venues and, while imsa.com blocks GitHub's runners,
+# depends on the Wikipedia backup, so a missing season is still reported.
 AUTO_NEXT_SEASON = {"f1", "wec", "f2", "f3", "indycar", "indynxt"}
 
 
