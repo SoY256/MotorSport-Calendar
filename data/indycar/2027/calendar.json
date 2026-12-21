@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "lastSuccessfulUpdate": "2026-12-21T16:24:15.741078Z",
+  "source": {
+    "name": "official-next-season-calendar",
+    "url": "https://www.indycar.com/Schedule?year=2027"
+  },
+  "data": [
+    {
+      "id": "indycar-2027-1",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 1,
+      "name": "St. Petersburg",
+      "cancelled": false,
+      "circuit": {
+        "id": "streets-of-st.-petersburg",
+        "name": "Streets of St. Petersburg",
+        "locality": "St. Petersburg",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:02.2131 • Kyle Kirkwood (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-03-07T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/01-st-petersburg.json"
+    },
+    {
+      "id": "indycar-2027-2",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 2,
+      "name": "Phoenix",
+      "cancelled": false,
+      "circuit": {
+        "id": "phoenix-raceway",
+        "name": "Phoenix Raceway",
+        "locality": "Avondale",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:21.8686 • Will Power (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-03-14T02:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/02-phoenix.json"
+    },
+    {
+      "id": "indycar-2027-3",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 3,
+      "name": "Arlington",
+      "cancelled": false,
+      "circuit": {
+        "id": "streets-of-arlington",
+        "name": "Streets of Arlington",
+        "locality": "Arlington",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:33.9902 • Scott Dixon (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-03-21T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/03-arlington.json"
+    },
+    {
+      "id": "indycar-2027-4",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 4,
+      "name": "Barber",
+      "cancelled": false,
+      "circuit": {
+        "id": "barber-motorsports-park",
+        "name": "Barber Motorsports Park",
+        "locality": "Birmingham",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:08.6127 • Christian Lundgaard (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-04-04T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/04-barber.json"
+    },
+    {
+      "id": "indycar-2027-5",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 5,
+      "name": "Long Beach",
+      "cancelled": false,
+      "circuit": {
+        "id": "long-beach-street-circuit",
+        "name": "Long Beach Street Circuit",
+        "locality": "Long Beach",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:08.8328 • Josef Newgarden (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-04-18T21:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/05-long-beach.json"
+    },
+    {
+      "id": "indycar-2027-6",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 6,
+      "name": "Kansas",
+      "cancelled": false,
+      "circuit": {
+        "id": "kansas-speedway",
+        "name": "Kansas Speedway",
+        "locality": "Kansas City",
+        "country": "United States",
+        "countryCode": "USA"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-05-08T19:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/06-kansas.json"
+    },
+    {
+      "id": "indycar-2027-7",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 7,
+      "name": "IMS Road",
+      "cancelled": false,
+      "circuit": {
+        "id": "indianapolis-motor-speedway-road-course",
+        "name": "Indianapolis Motor Speedway Road Course",
+        "locality": "Indianapolis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:12.1221 • Alex Palou (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-05-15T18:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/07-ims-road.json"
+    },
+    {
+      "id": "indycar-2027-8",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 8,
+      "name": "Indianapolis 500",
+      "cancelled": false,
+      "circuit": {
+        "id": "indianapolis-motor-speedway",
+        "name": "Indianapolis Motor Speedway",
+        "locality": "Indianapolis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:39.9777 • Conor Daly (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-05-30T14:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 240
+        }
+      ],
+      "resultsPath": "events/08-indianapolis-500.json"
+    },
+    {
+      "id": "indycar-2027-9",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 9,
+      "name": "Detroit",
+      "cancelled": false,
+      "circuit": {
+        "id": "detroit-street-circuit",
+        "name": "Detroit Street Circuit",
+        "locality": "Detroit",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:03.0794 • Alex Palou (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-06T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/09-detroit.json"
+    },
+    {
+      "id": "indycar-2027-10",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 10,
+      "name": "WWTR",
+      "cancelled": false,
+      "circuit": {
+        "id": "world-wide-technology-raceway",
+        "name": "World Wide Technology Raceway",
+        "locality": "Madison",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:26.5257 • Josef Newgarden (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-14T00:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/10-wwtr.json"
+    },
+    {
+      "id": "indycar-2027-11",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 11,
+      "name": "Road America",
+      "cancelled": false,
+      "circuit": {
+        "id": "road-america",
+        "name": "Road America",
+        "locality": "Elkhart Lake",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:45.5659 • Christian Lundgaard (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-27T18:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/11-road-america.json"
+    },
+    {
+      "id": "indycar-2027-12",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 12,
+      "name": "Mid-Ohio",
+      "cancelled": false,
+      "circuit": {
+        "id": "mid-ohio-sports-car-course",
+        "name": "Mid-Ohio Sports Car Course",
+        "locality": "Lexington",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:06.5323 • Josef Newgarden (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-07-04T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/12-mid-ohio.json"
+    },
+    {
+      "id": "indycar-2027-13",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 13,
+      "name": "Barcelona",
+      "cancelled": false,
+      "circuit": {
+        "id": "circuit-de-barcelona-catalunya",
+        "name": "Circuit de Barcelona-Catalunya",
+        "locality": "Barcelona",
+        "country": "Spain",
+        "countryCode": "ESP"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-07-18T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/13-barcelona.json"
+    },
+    {
+      "id": "indycar-2027-14",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 14,
+      "name": "Portland",
+      "cancelled": false,
+      "circuit": {
+        "id": "portland-international-raceway",
+        "name": "Portland International Raceway",
+        "locality": "Portland",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:00.3070 • Marcus Ericsson (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-08-01T18:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/14-portland.json"
+    },
+    {
+      "id": "indycar-2027-15",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 15,
+      "name": "Markham",
+      "cancelled": false,
+      "circuit": {
+        "id": "streets-of-markham",
+        "name": "Streets of Markham",
+        "locality": "Markham",
+        "country": "Canada",
+        "countryCode": "CAN",
+        "lapRecord": "1:14.2690 • Marcus Ericsson (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-08-15T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/15-markham.json"
+    },
+    {
+      "id": "indycar-2027-16",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 16,
+      "name": "Milwaukee Race 1",
+      "cancelled": false,
+      "circuit": {
+        "id": "milwaukee-mile",
+        "name": "Milwaukee Mile",
+        "locality": "West Allis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:22.9156 • Pato O'Ward (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-08-28T19:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/16-milwaukee-race-1.json"
+    },
+    {
+      "id": "indycar-2027-17",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 17,
+      "name": "Milwaukee Race 2",
+      "cancelled": false,
+      "circuit": {
+        "id": "milwaukee-mile",
+        "name": "Milwaukee Mile",
+        "locality": "West Allis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:22.9156 • Pato O'Ward (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-08-29T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/17-milwaukee-race-2.json"
+    },
+    {
+      "id": "indycar-2027-18",
+      "seriesId": "indycar",
+      "season": 2027,
+      "round": 18,
+      "name": "Laguna Seca",
+      "cancelled": false,
+      "circuit": {
+        "id": "weathertech-raceway-laguna-seca",
+        "name": "WeatherTech Raceway Laguna Seca",
+        "locality": "Monterey",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:11.6544 • Rinus VeeKay (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-09-05T18:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 150
+        }
+      ],
+      "resultsPath": "events/18-laguna-seca.json"
+    }
+  ]
+}

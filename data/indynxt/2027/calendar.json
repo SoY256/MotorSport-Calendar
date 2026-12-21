@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "lastSuccessfulUpdate": "2026-12-21T16:24:15.998633Z",
+  "source": {
+    "name": "official-next-season-calendar",
+    "url": "https://www.indynxt.com/Schedule?year=2027"
+  },
+  "data": [
+    {
+      "id": "indynxt-2027-1",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 1,
+      "name": "St. Petersburg",
+      "cancelled": false,
+      "circuit": {
+        "id": "streets-of-st.-petersburg",
+        "name": "Streets of St. Petersburg",
+        "locality": "St. Petersburg",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:05.0881 • Max Taylor (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-03-07T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/01-st-petersburg.json"
+    },
+    {
+      "id": "indynxt-2027-2",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 2,
+      "name": "Arlington",
+      "cancelled": false,
+      "circuit": {
+        "id": "streets-of-arlington",
+        "name": "Streets of Arlington",
+        "locality": "Arlington",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:38.5998 • Max Taylor (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-03-21T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/02-arlington.json"
+    },
+    {
+      "id": "indynxt-2027-3",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 3,
+      "name": "Barber Race 1",
+      "cancelled": false,
+      "circuit": {
+        "id": "barber-motorsports-park",
+        "name": "Barber Motorsports Park",
+        "locality": "Birmingham",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:12.0646 • Alessandro de Tullio (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-04-03T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/03-barber-race-1.json"
+    },
+    {
+      "id": "indynxt-2027-4",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 4,
+      "name": "Barber Race 2",
+      "cancelled": false,
+      "circuit": {
+        "id": "barber-motorsports-park",
+        "name": "Barber Motorsports Park",
+        "locality": "Birmingham",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:12.0646 • Alessandro de Tullio (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-04-04T15:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/04-barber-race-2.json"
+    },
+    {
+      "id": "indynxt-2027-5",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 5,
+      "name": "IMS Road",
+      "cancelled": false,
+      "circuit": {
+        "id": "indianapolis-motor-speedway-road-course",
+        "name": "Indianapolis Motor Speedway Road Course",
+        "locality": "Indianapolis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:16.4803 • Alessandro de Tullio (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-05-15T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/05-ims-road.json"
+    },
+    {
+      "id": "indynxt-2027-6",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 6,
+      "name": "Detroit",
+      "cancelled": false,
+      "circuit": {
+        "id": "detroit-street-circuit",
+        "name": "Detroit Street Circuit",
+        "locality": "Detroit",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:06.2411 • Enzo Fittipaldi (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-06T14:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/06-detroit.json"
+    },
+    {
+      "id": "indynxt-2027-7",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 7,
+      "name": "WWTR",
+      "cancelled": false,
+      "circuit": {
+        "id": "world-wide-technology-raceway",
+        "name": "World Wide Technology Raceway",
+        "locality": "Madison",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:28.3282 • Myles Rowe (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-13T22:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/07-wwtr.json"
+    },
+    {
+      "id": "indynxt-2027-8",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 8,
+      "name": "Road America Race 1",
+      "cancelled": false,
+      "circuit": {
+        "id": "road-america",
+        "name": "Road America",
+        "locality": "Elkhart Lake",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:52.6679 • Bryce Aron (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-26T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/08-road-america-race-1.json"
+    },
+    {
+      "id": "indynxt-2027-9",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 9,
+      "name": "Road America Race 2",
+      "cancelled": false,
+      "circuit": {
+        "id": "road-america",
+        "name": "Road America",
+        "locality": "Elkhart Lake",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:52.6679 • Bryce Aron (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-06-27T16:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/09-road-america-race-2.json"
+    },
+    {
+      "id": "indynxt-2027-10",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 10,
+      "name": "Mid-Ohio Race 1",
+      "cancelled": false,
+      "circuit": {
+        "id": "mid-ohio-sports-car-course",
+        "name": "Mid-Ohio Sports Car Course",
+        "locality": "Lexington",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:09.9312 • Enzo Fittipaldi (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-07-03T17:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/10-mid-ohio-race-1.json"
+    },
+    {
+      "id": "indynxt-2027-11",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 11,
+      "name": "Mid-Ohio Race 2",
+      "cancelled": false,
+      "circuit": {
+        "id": "mid-ohio-sports-car-course",
+        "name": "Mid-Ohio Sports Car Course",
+        "locality": "Lexington",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:09.9312 • Enzo Fittipaldi (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-07-04T14:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/11-mid-ohio-race-2.json"
+    },
+    {
+      "id": "indynxt-2027-12",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 12,
+      "name": "Portland",
+      "cancelled": false,
+      "circuit": {
+        "id": "portland-international-raceway",
+        "name": "Portland International Raceway",
+        "locality": "Portland",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:03.0202 • Jacob Abel (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-07-31T23:00:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/12-portland.json"
+    },
+    {
+      "id": "indynxt-2027-13",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 13,
+      "name": "Milwaukee",
+      "cancelled": false,
+      "circuit": {
+        "id": "milwaukee-mile",
+        "name": "Milwaukee Mile",
+        "locality": "West Allis",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "0:24.6137 • Jack Beeton (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-08-28T17:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/13-milwaukee.json"
+    },
+    {
+      "id": "indynxt-2027-14",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 14,
+      "name": "Laguna Seca Race 1",
+      "cancelled": false,
+      "circuit": {
+        "id": "weathertech-raceway-laguna-seca",
+        "name": "WeatherTech Raceway Laguna Seca",
+        "locality": "Monterey",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:15.1093 • Josh Pierson (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-09-04T22:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/14-laguna-seca-race-1.json"
+    },
+    {
+      "id": "indynxt-2027-15",
+      "seriesId": "indynxt",
+      "season": 2027,
+      "round": 15,
+      "name": "Laguna Seca Race 2",
+      "cancelled": false,
+      "circuit": {
+        "id": "weathertech-raceway-laguna-seca",
+        "name": "WeatherTech Raceway Laguna Seca",
+        "locality": "Monterey",
+        "country": "United States",
+        "countryCode": "USA",
+        "lapRecord": "1:15.1093 • Josh Pierson (2026)"
+      },
+      "sessions": [
+        {
+          "type": "R",
+          "name": "Race",
+          "startTimeUtc": "2027-09-05T16:30:00Z",
+          "cancelled": false,
+          "durationMinutes": 60
+        }
+      ],
+      "resultsPath": "events/15-laguna-seca-race-2.json"
+    }
+  ]
+}
