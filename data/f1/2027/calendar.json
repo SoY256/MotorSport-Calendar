@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastSuccessfulUpdate": "2027-01-01T21:51:28.487700Z",
+  "lastSuccessfulUpdate": "2027-01-02T09:20:19.928462Z",
   "source": {
     "name": "official-next-season-calendar",
     "url": "https://www.formula1.com/en/racing/2027"
@@ -1018,10 +1018,10 @@
       "seriesId": "f1",
       "season": 2027,
       "round": 20,
-      "name": "Mexican Grand Prix",
+      "name": "Mexico City Grand Prix",
       "cancelled": false,
       "circuit": {
-        "id": "autodromo-hermanos-rodriguez",
+        "id": "circuit_xmtY0hcp",
         "name": "Autódromo Hermanos Rodríguez",
         "locality": "Mexico City",
         "country": "Mexico",
@@ -1064,7 +1064,7 @@
           "durationMinutes": 120
         }
       ],
-      "resultsPath": "events/20-mexican-grand-prix.json"
+      "resultsPath": "events/20-mexico-city-grand-prix.json"
     },
     {
       "id": "f1-2027-21",
